@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veranews – Notícias claras e artigos científicos</title>
+<meta name="description" content="Notícias claras e artigos científicos, com as fontes à vista.">
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZE1PDK3YM"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-7ZE1PDK3YM');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--lilas:#6D28D9;--lilas-claro:#F3EEFD;--borda:#E5E7EB;--texto:#111827;--suave:#6B7280;--fundo:#FFFFFF}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;top:0!important}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:2px solid var(--lilas);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+/* Cabeçalho */
+header{padding:18px 0 12px}
+.logo{display:inline-block;font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.logo b{background:var(--lilas);color:#fff;padding:0 7px;border-radius:6px;margin-right:4px;font-weight:700}
+.sub{font-size:.8rem;color:var(--suave);margin-top:4px}
+.busca{display:flex;align-items:center;gap:8px;margin-top:14px;border:1px solid var(--borda);background:#F9FAFB;border-radius:999px;padding:9px 16px}
+.busca svg{flex:none;color:var(--suave)}
+.busca input{flex:1;border:0;background:none;font:inherit;font-size:.9rem;outline:0;min-width:0}
+
+header{position:relative}
+.topo{display:flex;align-items:center;justify-content:space-between}
+.menuBtn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--texto)}
+.menuBtn:hover{background:#F3F4F6}
+.menu{display:none;position:absolute;right:0;top:48px;background:#fff;border:1px solid var(--borda);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);min-width:210px;padding:6px;z-index:40}
+.menu.on{display:block}
+.menu a{display:block;padding:10px 12px;border-radius:8px;font-size:.9rem}
+.menu a:hover{background:var(--lilas-claro);color:var(--lilas)}
+
+/* Filtros */
+.cats{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--borda);margin-top:14px}
+.cats::-webkit-scrollbar,.paises::-webkit-scrollbar{display:none}
+.cats button{padding:10px 0;font-size:.9rem;color:var(--suave);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.cats button.on{color:var(--lilas);font-weight:600;border-color:var(--lilas)}
+.paises{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 0;scroll-snap-type:x proximity}
+.paises button{flex:none;scroll-snap-align:start;border:1px solid var(--borda);border-radius:999px;padding:5px 14px;font-size:.82rem;background:#fff;color:var(--texto)}
+.paises button.on{border-color:var(--lilas);color:var(--lilas);background:var(--lilas-claro)}
+
+/* Hero */
+.hero{position:relative;display:block;width:100%;height:230px;border-radius:14px;overflow:hidden;background:#374151 center/cover no-repeat;text-align:left;color:#fff;margin-top:4px}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.35) 45%,transparent 75%)}
+.hero .tx{position:absolute;left:0;right:0;bottom:0;padding:16px;z-index:1}
+.hero .cat{font-size:.72rem;font-weight:600;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:6px}
+.hero h2{font-size:1.15rem;line-height:1.25;font-weight:700}
+.hero .meta{font-size:.75rem;opacity:.85;margin-top:6px}
+
+/* Lista */
+h3.tit{font-size:1.05rem;margin:24px 0 12px}
+.lista{display:grid;gap:12px}
+.card{display:flex;gap:12px;padding:10px;background:#fff;border:1px solid var(--borda);border-radius:12px;text-align:left;width:100%;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card:hover{border-color:#C4B5FD}
+.thumb{flex:none;width:76px;height:76px;border-radius:8px;background:#E5E7EB center/cover no-repeat}
+.card .c{min-width:0}
+.tag{display:inline-block;font-size:.68rem;font-weight:600;padding:1px 8px;border-radius:6px}
+.t-lilas{color:#6D28D9;background:#F3EEFD}
+.t-verde{color:#15803D;background:#DCFCE7}
+.t-azul{color:#1D4ED8;background:#E0E7FF}
+.t-cinza{color:#4B5563;background:#F3F4F6}
+.card h4{font-size:.92rem;line-height:1.3;margin:4px 0 2px;font-weight:700}
+.card p{font-size:.8rem;color:var(--suave);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .rod{font-size:.68rem;color:var(--suave);margin-top:4px}
+.vazio{padding:24px 0;color:var(--suave);font-size:.9rem;text-align:center}
+
+/* Leitura */
+#leitor{position:fixed;inset:0;background:#fff;z-index:50;overflow-y:auto;display:none}
+#leitor.on{display:block}
+#leitor .barra{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--borda);padding:10px 16px;z-index:1}
+#leitor .barra button{color:var(--lilas);font-weight:600;font-size:.9rem}
+#leitor article{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+#leitor img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin:12px 0}
+#leitor h1{font-size:1.6rem;line-height:1.25;margin:8px 0}
+#leitor .meta{font-size:.8rem;color:var(--suave)}
+#leitor p{margin:14px 0;font-size:1.02rem;line-height:1.7}
+#leitor .fonte{font-size:.85rem;border-top:1px solid var(--borda);padding-top:12px;margin-top:24px;color:var(--suave)}
+#leitor .fonte a{color:var(--lilas);text-decoration:underline}
+
+.cred{position:absolute;right:10px;top:10px;z-index:1;font-size:.6rem;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:999px}
+#leitor .cred2{font-size:.7rem;color:var(--suave);margin:-6px 0 8px}
+#leitor .cred2 a{color:var(--lilas);text-decoration:underline}
+
+/* Rodapé */
+footer{border-top:1px solid var(--borda);margin-top:32px;padding:16px 0 96px}
+.autor{display:flex;gap:12px;align-items:flex-start}
+.autor img,.autor .ini{flex:none;width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--lilas);color:#fff;display:grid;place-items:center;font-weight:700}
+.autor{align-items:center}
+.autor .n{font-size:.8rem;font-weight:700;line-height:1.3}
+.autor p{font-size:.72rem;color:var(--suave);line-height:1.4;margin-top:2px}
+.links{font-size:.72rem;margin-top:2px;color:var(--suave)}
+.links a:hover{color:var(--lilas)}
+.links span{margin:0 3px}
+.copy{font-size:.7rem;color:var(--suave);margin-top:12px}
+
+/* Chat */
+#chatBtn{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:var(--lilas);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(109,40,217,.4);z-index:60}
+#chat{position:fixed;right:18px;bottom:84px;width:min(340px,calc(100vw - 36px));max-height:70vh;background:#fff;border:1px solid var(--borda);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:none;flex-direction:column;z-index:60;overflow:hidden}
+#chat.on{display:flex}
+#chat header{padding:12px 14px;border-bottom:1px solid var(--borda);font-weight:600;font-size:.9rem;display:flex;justify-content:space-between}
+#msgs{padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;font-size:.85rem}
+.m{max-width:88%;padding:8px 11px;border-radius:12px;line-height:1.4}
+.m.u{align-self:flex-end;background:var(--lilas);color:#fff}
+.m.b{align-self:flex-start;background:#F3F4F6}
+.m a{color:var(--lilas);text-decoration:underline}
+#chat form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--borda)}
+#chat input{flex:1;border:1px solid var(--borda);border-radius:999px;padding:8px 12px;font:inherit;font-size:.85rem;min-width:0}
+#chat form button{background:var(--lilas);color:#fff;border-radius:999px;padding:0 14px;font-size:.85rem}
+
+/* Esconde interface do Google Tradutor (tradução silenciosa) */
+.goog-te-banner-frame,.skiptranslate iframe,#google_translate_element,.goog-logo-link,.goog-te-gadget{display:none!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+/* Tipografia como no modelo */
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.logo{font-size:1.3rem}
+.sub{font-size:.7rem}
+.busca{padding:8px 14px;background:#F3F4F6;border-color:#E5E7EB}
+.busca input{font-size:.78rem}
+.busca svg{width:14px;height:14px}
+.cats{gap:16px}
+.cats button{font-size:.78rem;padding:9px 0}
+.paises button{font-size:.72rem;padding:5px 12px}
+.hero{height:190px}
+.hero h2{font-size:.95rem;line-height:1.3}
+.hero .meta{font-size:.65rem}
+h3.tit{font-size:.88rem;font-weight:600;margin:18px 0 10px}
+.card{gap:10px;padding:9px}
+.thumb{width:68px;height:68px}
+.tag{font-size:.6rem;padding:1px 7px}
+.card h4{font-size:.8rem;margin:3px 0 1px}
+.card p{font-size:.68rem}
+.card .rod{font-size:.6rem}
+.autor .n{font-size:.72rem}
+.autor p{font-size:.64rem}
+.links{font-size:.64rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="topo">
+      <a class="logo" href="/"><b>Vera</b>news</a>
+      <button id="menuBtn" class="menuBtn" aria-label="Menu" aria-expanded="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav id="menu" class="menu" aria-label="Menu principal">
+        <a href="sobre.html">Sobre Nós</a>
+        <a href="politica-editorial.html">Política Editorial</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="mailto:izequelpatrick@gmail.com">Contacto</a>
+        <a href="https://wa.me/258849142023" target="_blank" rel="noopener">WhatsApp 849 142 023</a>
+      </nav>
+    </div>
+    <p class="sub">Notícias claras e artigos científicos • Com as fontes à vista</p>
+    <label class="busca">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Pesquisar artigos ou notícias..." aria-label="Pesquisar">
+    </label>
+  </header>
+
+  <nav class="cats" id="cats" aria-label="Categorias"></nav>
+  <nav class="paises" id="paises" aria-label="Países"></nav>
+
+  <main>
+    <div id="hero"></div>
+    <h3 class="tit">Últimas Publicações</h3>
+    <div class="lista" id="lista"><p class="vazio">A carregar…</p></div>
+  </main>
+
+  <footer>
+    <div class="autor">
+      <img src="data:image/jpeg;base64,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" alt="Izequiel Patrick" width="54" height="54" onerror="this.outerHTML='<div class=ini>IP</div>'">
+      <div>
+        <div class="n">Izequiel Patrick · Professor, Redação Web e SEO</div>
+        <p>Editor do Veranews (Moçambique). Fontes verificadas.</p>
+        <div class="links"><a href="sobre.html">Sobre Nós</a><span>·</span><a href="politica-editorial.html">Política Editorial</a><span>·</span><a href="privacidade.html">Privacidade</a><span>·</span><a href="mailto:izequelpatrick@gmail.com">Contacto</a></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Leitor de notícia/artigo -->
+<div id="leitor" role="dialog" aria-modal="true">
+  <div class="barra"><button id="fechar">← Voltar</button></div>
+  <article id="art"></article>
+</div>
+
+<!-- Chat -->
+<div id="chat" role="dialog" aria-label="Dúvidas">
+  <header><span>Tire as suas dúvidas</span><button id="chatX" aria-label="Fechar">✕</button></header>
+  <div id="msgs"><div class="m b">Olá! Escreva um tema e eu indico os artigos e notícias do Veranews sobre ele.</div></div>
+  <form id="chatF"><input id="chatI" placeholder="Escreva a sua dúvida…" aria-label="Mensagem"><button>Enviar</button></form>
+</div>
+<button id="chatBtn" aria-label="Abrir chat">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4M10 10h4" /></svg>
+</button>
+<div id="google_translate_element"></div>
+
+<script>
+/* ===== Configuração ===== */
+const FONTES = ['noticias.json','artigos.json'];   // estrutura de dados mantida
+const REFRESH_MS = 60*60*1000;                      
+const CATS = ['Todas','Artigos Científicos','Desporto','Tecnologia','Mundo'];
+const PAISES = ['Mundo','Portugal','Brasil','Estados Unidos','Reino Unido','Espanha','Moçambique'];
+const BANDEIRAS={'Mundo':'🌍','Portugal':'🇵🇹','Brasil':'🇧🇷','Moçambique':'🇲🇿','Espanha':'🇪🇸','Estados Unidos':'🇺🇸','Reino Unido':'🇬🇧'};
+let todos=[], cat='Todas', pais=null, termo='';
+
+/* ===== Utilitários ===== */
+const $=id=>document.getElementById(id);
+const norm=s=>(s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function fmtData(d){const x=new Date(d);return isNaN(x)?(d||''):`${x.getDate()} ${MESES[x.getMonth()]} ${x.getFullYear()}`}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function lista(j){if(Array.isArray(j))return j;for(const k in j||{})if(Array.isArray(j[k]))return j[k];return[]}
+function paras(t){return Array.isArray(t)?t.map(String):(t||'').toString().split(/\n+/).map(s=>s.trim()).filter(Boolean)}
+
+/* ===== Capas originais (sem imagens de terceiros) ===== */
+const CAPAS={desport:['#16A34A','#064E3B','⚽'],cient:['#7C3AED','#312E81','🔬'],tecnolog:['#2563EB','#1E1B4B','💻']};
+function capa(cat){
+  const c=norm(cat),k=Object.keys(CAPAS).find(k=>c.includes(k)),[a,b,e]=CAPAS[k]||['#4B5563','#111827','🌍'];
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='400' height='260' fill='url(#g)'/><text x='200' y='150' font-size='90' text-anchor='middle'>${e}</text></svg>`;
+  return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+
+/* ===== Notícias ao vivo, tudo dentro do index ===== */
+const GN=q=>'https://news.google.com/rss/search?hl=pt-PT&gl=PT&ceid=PT:pt-150&q='+encodeURIComponent(q);
+// [url, categoria, país, fonte, nº de itens, é Google Notícias]
+const RSS=[
+ ['https://ge.globo.com/rss/ge/','Desporto','Mundo','ge',6,0],
+ [GN('futebol Liga dos Campeões'),'Desporto','Mundo','',6,1],
+ [GN('futebol Portugal Benfica Sporting Porto'),'Desporto','Portugal','',5,1],
+ [GN('desporto Moçambique'),'Desporto','Moçambique','',3,1],
+ ['https://feeds.bbci.co.uk/portuguese/rss.xml','Mundo','Mundo','BBC News Brasil',4,0],
+ ['https://rss.dw.com/xml/rss-br-all','Mundo','Mundo','DW',3,0],
+ ['https://pt.euronews.com/rss?format=mrss','Mundo','Mundo','Euronews',3,0],
+ [GN('Moçambique'),'Mundo','Moçambique','',5,1],
+ ['https://opais.co.mz/feed/','Mundo','Moçambique','O País',3,0],
+ [GN('Estados Unidos'),'Mundo','Estados Unidos','',4,1],
+ [GN('Espanha'),'Mundo','Espanha','',4,1],
+ [GN('Reino Unido'),'Mundo','Reino Unido','',3,1],
+ ['https://observador.pt/feed/','Mundo','Portugal','Observador',3,0],
+ ['https://g1.globo.com/rss/g1/tecnologia/','Tecnologia','Mundo','g1',3,0],
+ ['https://g1.globo.com/rss/g1/ciencia-e-saude/','Artigos Científicos','Mundo','g1',3,0]
+];
+const limpa=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
+const frase=t=>{t=limpa(t);const m=t.match(/^(.{40,220}?[.!?])(\s|$)/);return m?m[1]:t.slice(0,200)};
+const pt=t=>/[.!?]$/.test(t)?t:t+'.';
+
+/* Redação: estrutura de jornal, com a leitura da redação fundida no texto (sem caixa de opinião) */
+function redacao(o){
+  const c=norm(o.categoria),f=o.fonte||'a fonte original';
+  const lead=o.resumo&&norm(o.resumo)!==norm(o.titulo)?frase(o.resumo):'';
+  const p1=lead?pt(lead):`${f} dá conta de que ${pt(o.titulo.charAt(0).toLowerCase()+o.titulo.slice(1))}`;
+  const ctx=/desport/.test(c)?'No relvado, o desfecho pesa na classificação e no ânimo dos adeptos, e tende a condicionar as escolhas das equipas nas jornadas seguintes.'
+   :/tecnolog/.test(c)?'Em tecnologia, o que importa é o efeito prático: o que muda para quem usa, para quem trabalha no sector e para a segurança dos dados.'
+   :/cient/.test(c)?'Em ciência, um resultado só ganha peso quando é confirmado por outros estudos; por isso vale ler a notícia com atenção à origem dos dados.'
+   :'Num cenário internacional que muda depressa, convém acompanhar os próximos passos antes de tirar conclusões definitivas.';
+  const loc={'Moçambique':'Para quem vive em Moçambique, o assunto toca de perto e merece acompanhamento atento.','Portugal':'Em Portugal, o tema deverá continuar na agenda nos próximos dias.','Brasil':'No Brasil, a repercussão ainda está a formar-se.','Estados Unidos':'Nos Estados Unidos, o assunto tem eco também na política e na economia.','Espanha':'Em Espanha, o debate público já começou a reagir ao assunto.','Reino Unido':'No Reino Unido, a atenção mediática mantém-se elevada.'}[o.pais]||'';
+  return [p1,(ctx+' '+loc).trim(),`Fonte principal: ${f}.`];
+}
+
+async function vivo(){
+  const rs=await Promise.all(RSS.map(([u,c,p,f,n,g])=>fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u))
+    .then(x=>x.json()).then(j=>(j.items||[]).slice(0,n).map(i=>{
+      let t=limpa(i.title),fonte=f;
+      if(g){const m=t.match(/^(.*) - ([^-]+)$/);if(m){t=m[1];fonte=m[2]}}
+      const o={titulo:t,resumo:g?'':limpa(i.description),categoria:c,pais:p,fonte:fonte||'Fonte',link:i.link,data:i.pubDate,imagem:i.thumbnail||(i.enclosure&&i.enclosure.link)||''};
+      o.conteudo=redacao(o);return o}))
+    .catch(()=>[])));
+  return [].concat(...rs).filter(o=>o.titulo).map(o=>norma(o,'noticias'));
+}
+
+/* Mistura: desporto em destaque e países variados */
+function rr(arr,k){const g={};arr.forEach(a=>(g[a[k]]=g[a[k]]||[]).push(a));const L=Object.values(g),o=[];let m=true;while(m){m=false;L.forEach(l=>{if(l.length){o.push(l.shift());m=true}})}return o}
+function mistura(f){
+  const D=f.filter(a=>/desport/.test(norm(a.categoria))),O=rr(f.filter(a=>!/desport/.test(norm(a.categoria))),'pais'),out=[];let i=0,j=0;
+  while(i<D.length||j<O.length)for(const ch of 'DDODOO'){const x=ch==='D'?(D[i]?D[i++]:O[j++]):(O[j]?O[j++]:D[i++]);if(x)out.push(x)}
+  return out;
+}
+
+/* ===== Normalização (aceita vários nomes de campos) ===== */
+function norma(o,origem){
+  const g=(...k)=>{for(const x of k)if(o[x]!=null&&o[x]!=='')return o[x]};
+  const corpo=paras(g('conteudo','texto','corpo','content','body')||'');
+  const analise=paras(g('analise','análise','opiniao','opinião','comentario','analysis')||'');
+  const resumo=g('resumo','descricao','descrição','summary','excerpt')||(corpo[0]||'');
+  const palavras=(corpo.join(' ')+' '+analise.join(' ')).split(/\s+/).length;
+  let categoria=g('categoria','category','tema')||(origem==='artigos'?'Artigos Científicos':'Mundo');
+  if(origem==='artigos'&&!/cient/i.test(categoria))categoria='Artigos Científicos';
+  const im=g('imagem','image','img','foto','thumbnail','urlToImage');
+  return{
+    titulo:g('titulo','título','title')||'Sem título',
+    resumo,corpo,analise,categoria,
+    pais:g('pais','país','country','regiao')||'Mundo',
+    imagem:im||capa(categoria),capa:!im,
+    fonte:g('fonte','source','autor_fonte')||'',
+    link:g('link','url','fonte_url'),
+    data:g('data','date','publicado','publishedAt','pubDate')||'',
+    leitura:parseInt(g('tempo_leitura','leitura','readingTime'))||Math.max(1,Math.round(palavras/200)),
+    origem
+  }
+}
+
+/* ===== Carregamento  ===== */
+async function carregar(){
+  try{
+    const r=await Promise.all(FONTES.map(f=>fetch(f+'?t='+Date.now()).then(x=>x.ok?x.json():[]).catch(()=>[])));
+    let novos=[].concat(...r.map((j,i)=>lista(j).map(o=>norma(o,i?'artigos':'noticias'))));
+    if(!novos.length)novos=await vivo();
+    if(novos.length||!todos.length){todos=novos;todos.sort((a,b)=>new Date(b.data)-new Date(a.data))}
+    const y=window.scrollY;desenhar();window.scrollTo(0,y);
+  }catch(e){if(!todos.length)$('lista').replaceChildren(el('p','vazio','Não foi possível carregar as publicações.'))}
+}
+setInterval(carregar,REFRESH_MS);
+
+/* ===== Filtros ===== */
+function barra(id,itens,atual,fn,pilulas){
+  const n=$(id),x0=n.scrollLeft;n.replaceChildren();
+  itens.forEach(t=>{const b=el('button','',(id==='paises'&&BANDEIRAS[t])?t+' '+BANDEIRAS[t]:t);if(atual===t)b.classList.add('on');b.onclick=()=>fn(t);n.append(b)});n.scrollLeft=x0;
+}
+function filtrados(){
+  return todos.filter(a=>{
+    if(cat==='Artigos Científicos'&&!/cient/i.test(a.categoria)&&a.origem!=='artigos')return false;
+    if(cat!=='Todas'&&cat!=='Artigos Científicos'&&norma_c(a.categoria)!==norma_c(cat))return false;
+    if(pais&&norm(a.pais)!==norm(pais))return false;
+    if(termo&&!norm(a.titulo+' '+a.resumo+' '+a.categoria).includes(norm(termo)))return false;
+    return true;
+  });
+}
+const norma_c=s=>norm(s).replace(/^tecnologia.*/,'tecnologia');
+
+/* ===== Desenho ===== */
+function meta(a,sep=' • '){return [fmtData(a.data),'Leitura '+a.leitura+' min',a.fonte&&'Fonte: '+a.fonte].filter(Boolean).join(sep)}
+function corTag(c){c=norm(c);return /cient/.test(c)?'t-lilas':/desport/.test(c)?'t-verde':/tecnolog/.test(c)?'t-azul':'t-cinza'}
+function desenhar(){
+  barra('cats',CATS,cat,t=>{cat=t;desenhar()});
+  barra('paises',PAISES,pais||'Mundo',t=>{pais=(t==='Mundo'||pais===t)?null:t;desenhar()});
+  const f0=filtrados(),f=(cat==='Todas'&&!pais&&!termo)?mistura(f0):f0,h=$('hero'),l=$('lista');
+  h.replaceChildren();l.replaceChildren();
+  if(!f.length){l.append(el('p','vazio','Sem resultados para esta seleção.'));return}
+  const dest=f.find(a=>!a.capa&&/desport/.test(norm(a.categoria)))||f.find(a=>!a.capa)||f[0];
+  const hb=el('button','hero');
+  if(dest.imagem)hb.style.backgroundImage=`url("${dest.imagem}")`;
+  const tx=el('div','tx');
+  tx.append(el('h2','',dest.titulo),el('div','meta',[dest.fonte,dest.leitura+' min de leitura'].filter(Boolean).join(' • ')));
+  hb.append(tx);if(!dest.capa)hb.append(el('span','cred','Foto: '+dest.fonte));hb.onclick=()=>abrir(dest);h.append(hb);
+  f.filter(a=>a!==dest).forEach(a=>{
+    const c=el('button','card'),t=el('div','thumb'),d=el('div','c');
+    if(a.imagem)t.style.backgroundImage=`url("${a.imagem}")`;
+    d.append(el('span','tag '+corTag(a.categoria),a.categoria),el('h4','',a.titulo),el('p','',a.resumo),el('div','rod',meta(a)));
+    c.append(t,d);c.onclick=()=>abrir(a);l.append(c);
+  });
+}
+
+/* ===== Leitura contínua (análise fundida no texto, sem caixa de opinião) ===== */
+function abrir(a){
+  const r=$('art');r.replaceChildren();
+  r.append(el('span','tag '+corTag(a.categoria),a.categoria),el('h1','',a.titulo),el('div','meta',meta(a)));
+  if(a.imagem&&!a.capa){const i=el('img');i.src=a.imagem;i.alt=a.titulo;i.referrerPolicy='no-referrer';r.append(i);if(a.link){const c=el('div','cred2','Foto: '+a.fonte+' · ');const l=el('a','','ver na origem');l.href=a.link;l.target='_blank';l.rel='noopener';c.append(l);r.append(c)}}
+  let ps=a.corpo.slice();
+  // intercala os parágrafos de análise no texto, de forma contínua
+  a.analise.forEach((p,i)=>{const pos=Math.min(ps.length,1+(i+1)*2-1+i);ps.splice(pos,0,p)});
+  if(!ps.length)ps=[a.resumo];
+  ps.forEach(p=>r.append(el('p','',p)));
+  if(a.link){const f=el('div','fonte','Fonte original: ');const x=el('a','',a.fonte||a.link);x.href=a.link;x.target='_blank';x.rel='noopener';f.append(x);r.append(f)}
+  $('leitor').classList.add('on');$('leitor').scrollTop=0;
+  gtag('event','ler_artigo',{titulo:a.titulo});
+}
+$('fechar').onclick=()=>$('leitor').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('leitor').classList.remove('on')});
+$('q').addEventListener('input',e=>{termo=e.target.value;desenhar()});
+
+/* ===== Menu ===== */
+$('menuBtn').onclick=e=>{e.stopPropagation();const o=$('menu').classList.toggle('on');$('menuBtn').setAttribute('aria-expanded',o)};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').classList.remove('on')});
+
+/* ===== Chat ===== */
+$('chatBtn').onclick=()=>$('chat').classList.toggle('on');
+$('chatX').onclick=()=>$('chat').classList.remove('on');
+function msg(t,c,html){const m=el('div','m '+c);if(html)m.append(html);else m.textContent=t;$('msgs').append(m);$('msgs').scrollTop=1e9}
+$('chatF').onsubmit=e=>{
+  e.preventDefault();const q=$('chatI').value.trim();if(!q)return;$('chatI').value='';msg(q,'u');
+  const ws=norm(q).split(/\s+/).filter(w=>w.length>3);
+  const r=todos.map(a=>({a,s:ws.filter(w=>norm(a.titulo+' '+a.resumo).includes(w)).length})).filter(x=>x.s).sort((x,y)=>y.s-x.s).slice(0,3);
+  const box=document.createElement('div');
+  if(r.length){box.append('Encontrei isto:');r.forEach(({a})=>{const b=el('div');const l=el('a','',a.titulo);l.href='#';l.onclick=ev=>{ev.preventDefault();$('chat').classList.remove('on');abrir(a)};b.append('• ',l);box.append(b)})}
+  else{box.append('Não encontrei nada sobre isso. Pode escrever ao editor: ');const w=el('a','','WhatsApp');w.href='https://wa.me/258849142023';w.target='_blank';box.append(w,' ou ');const m=el('a','','e-mail');m.href='mailto:izequelpatrick@gmail.com';box.append(m,'.')}
+  msg('','b',box);
+};
+
+/* ===== Tradução automática silenciosa (idioma do navegador) ===== */
+(function(){
+  const lang=(navigator.language||'pt').slice(0,2).toLowerCase();
+  if(lang==='pt')return;
+  const val='/pt/'+lang;
+  document.cookie='googtrans='+val+';path=/';
+  document.cookie='googtrans='+val+';path=/;domain='+location.hostname;
+  window.googleTranslateElementInit=function(){new google.translate.TranslateElement({pageLanguage:'pt',autoDisplay:false},'google_translate_element')};
+  const s=document.createElement('script');
+  s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  document.head.append(s);
+})();
+
+carregar();
+</script>
+</body>
+</html>
