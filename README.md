@@ -1,2 +1,2 @@
 # Veranews
-Professor | Redação web e SEO | WordPress | Moçambique. 
+Professor | Redação web e SEO | WordPress | Moçambique
