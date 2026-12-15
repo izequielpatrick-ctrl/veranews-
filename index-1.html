@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veranews – Notícias claras e artigos científicos</title>
+<meta name="description" content="Notícias claras e artigos científicos, com as fontes à vista.">
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZE1PDK3YM"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-7ZE1PDK3YM');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--lilas:#6D28D9;--lilas-claro:#F3EEFD;--borda:#E5E7EB;--texto:#111827;--suave:#6B7280;--fundo:#FFFFFF}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;top:0!important}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:2px solid var(--lilas);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+/* Cabeçalho */
+header{padding:18px 0 12px}
+.logo{display:inline-block;font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.logo b{background:var(--lilas);color:#fff;padding:0 7px;border-radius:6px;margin-right:4px;font-weight:700}
+.sub{font-size:.8rem;color:var(--suave);margin-top:4px}
+.busca{display:flex;align-items:center;gap:8px;margin-top:14px;border:1px solid var(--borda);background:#F9FAFB;border-radius:999px;padding:9px 16px}
+.busca svg{flex:none;color:var(--suave)}
+.busca input{flex:1;border:0;background:none;font:inherit;font-size:.9rem;outline:0;min-width:0}
+
+header{position:relative}
+.topo{display:flex;align-items:center;justify-content:space-between}
+.menuBtn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--texto)}
+.menuBtn:hover{background:#F3F4F6}
+.menu{display:none;position:absolute;right:0;top:48px;background:#fff;border:1px solid var(--borda);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);min-width:210px;padding:6px;z-index:40}
+.menu.on{display:block}
+.menu a{display:block;padding:10px 12px;border-radius:8px;font-size:.9rem}
+.menu a:hover{background:var(--lilas-claro);color:var(--lilas)}
+
+/* Filtros */
+.cats{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--borda);margin-top:14px}
+.cats::-webkit-scrollbar,.paises::-webkit-scrollbar{display:none}
+.cats button{padding:10px 0;font-size:.9rem;color:var(--suave);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.cats button.on{color:var(--lilas);font-weight:600;border-color:var(--lilas)}
+.paises{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 0;scroll-snap-type:x proximity}
+.paises button{flex:none;scroll-snap-align:start;border:1px solid var(--borda);border-radius:999px;padding:5px 14px;font-size:.82rem;background:#fff;color:var(--texto)}
+.paises button.on{border-color:var(--lilas);color:var(--lilas);background:var(--lilas-claro)}
+
+/* Hero */
+.hero{position:relative;display:block;width:100%;height:230px;border-radius:14px;overflow:hidden;background:#374151 center/cover no-repeat;text-align:left;color:#fff;margin-top:4px}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.35) 45%,transparent 75%)}
+.hero .tx{position:absolute;left:0;right:0;bottom:0;padding:16px;z-index:1}
+.hero .cat{font-size:.72rem;font-weight:600;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:6px}
+.hero h2{font-size:1.15rem;line-height:1.25;font-weight:700}
+.hero .meta{font-size:.75rem;opacity:.85;margin-top:6px}
+
+/* Lista */
+h3.tit{font-size:1.05rem;margin:24px 0 12px}
+.lista{display:grid;gap:12px}
+.card{display:flex;gap:12px;padding:10px;background:#fff;border:1px solid var(--borda);border-radius:12px;text-align:left;width:100%;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card:hover{border-color:#C4B5FD}
+.thumb{flex:none;width:76px;height:76px;border-radius:8px;background:#E5E7EB center/cover no-repeat}
+.card .c{min-width:0}
+.tag{display:inline-block;font-size:.68rem;font-weight:600;padding:1px 8px;border-radius:6px}
+.t-lilas{color:#6D28D9;background:#F3EEFD}
+.t-verde{color:#15803D;background:#DCFCE7}
+.t-azul{color:#1D4ED8;background:#E0E7FF}
+.t-cinza{color:#4B5563;background:#F3F4F6}
+.aut{color:#92400E;background:#FEF3C7;margin-left:6px}
+.card h4{font-size:.92rem;line-height:1.3;margin:4px 0 2px;font-weight:700}
+.card p{font-size:.8rem;color:var(--suave);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .rod{font-size:.68rem;color:var(--suave);margin-top:4px}
+.vazio{padding:24px 0;color:var(--suave);font-size:.9rem;text-align:center}
+
+/* Leitura */
+#leitor{position:fixed;inset:0;background:#fff;z-index:50;overflow-y:auto;display:none}
+#leitor.on{display:block}
+#leitor .barra{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--borda);padding:10px 16px;z-index:1}
+#leitor .barra button{color:var(--lilas);font-weight:600;font-size:.9rem}
+#leitor article{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+#leitor img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin:12px 0}
+#leitor h1{font-size:1.6rem;line-height:1.25;margin:8px 0}
+#leitor .meta{font-size:.8rem;color:var(--suave)}
+#leitor p{margin:14px 0;font-size:1.02rem;line-height:1.7}
+#leitor .fonte{font-size:.85rem;border-top:1px solid var(--borda);padding-top:12px;margin-top:24px;color:var(--suave)}
+#leitor .fonte a{color:var(--lilas);text-decoration:underline}
+
+.cred{position:absolute;right:10px;top:10px;z-index:1;font-size:.6rem;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:999px}
+#leitor .cred2{font-size:.7rem;color:var(--suave);margin:-6px 0 8px}
+#leitor .cred2 a{color:var(--lilas);text-decoration:underline}
+
+/* Rodapé */
+footer{border-top:1px solid var(--borda);margin-top:32px;padding:16px 0 96px}
+.autor{display:flex;gap:12px;align-items:flex-start}
+.autor img,.autor .ini{flex:none;width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--lilas);color:#fff;display:grid;place-items:center;font-weight:700}
+.autor{align-items:center}
+.autor .n{font-size:.8rem;font-weight:700;line-height:1.3}
+.autor p{font-size:.72rem;color:var(--suave);line-height:1.4;margin-top:2px}
+.links{font-size:.72rem;margin-top:2px;color:var(--suave)}
+.links a:hover{color:var(--lilas)}
+.links span{margin:0 3px}
+.copy{font-size:.7rem;color:var(--suave);margin-top:12px}
+
+/* Chat */
+#chatBtn{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:var(--lilas);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(109,40,217,.4);z-index:60}
+#chat{position:fixed;right:18px;bottom:84px;width:min(340px,calc(100vw - 36px));max-height:70vh;background:#fff;border:1px solid var(--borda);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:none;flex-direction:column;z-index:60;overflow:hidden}
+#chat.on{display:flex}
+#chat header{padding:12px 14px;border-bottom:1px solid var(--borda);font-weight:600;font-size:.9rem;display:flex;justify-content:space-between}
+#msgs{padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;font-size:.85rem}
+.m{max-width:88%;padding:8px 11px;border-radius:12px;line-height:1.4}
+.m.u{align-self:flex-end;background:var(--lilas);color:#fff}
+.m.b{align-self:flex-start;background:#F3F4F6}
+.m a{color:var(--lilas);text-decoration:underline}
+#chat form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--borda)}
+#chat input{flex:1;border:1px solid var(--borda);border-radius:999px;padding:8px 12px;font:inherit;font-size:.85rem;min-width:0}
+#chat form button{background:var(--lilas);color:#fff;border-radius:999px;padding:0 14px;font-size:.85rem}
+
+/* Esconde interface do Google Tradutor (tradução silenciosa) */
+.goog-te-banner-frame,.skiptranslate iframe,#google_translate_element,.goog-logo-link,.goog-te-gadget{display:none!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+/* Tipografia como no modelo */
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.logo{font-size:1.3rem}
+.sub{font-size:.7rem}
+.busca{padding:8px 14px;background:#F3F4F6;border-color:#E5E7EB}
+.busca input{font-size:.78rem}
+.busca svg{width:14px;height:14px}
+.cats{gap:16px}
+.cats button{font-size:.78rem;padding:9px 0}
+.paises button{font-size:.72rem;padding:5px 12px}
+.hero{height:190px}
+.hero h2{font-size:.95rem;line-height:1.3}
+.hero .meta{font-size:.65rem}
+h3.tit{font-size:.88rem;font-weight:600;margin:18px 0 10px}
+.card{gap:10px;padding:9px}
+.thumb{width:68px;height:68px}
+.tag{font-size:.6rem;padding:1px 7px}
+.card h4{font-size:.8rem;margin:3px 0 1px}
+.card p{font-size:.68rem}
+.card .rod{font-size:.6rem}
+.autor .n{font-size:.72rem}
+.autor p{font-size:.64rem}
+.links{font-size:.64rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="topo">
+      <a class="logo" href="/"><b>Vera</b>news</a>
+      <button id="menuBtn" class="menuBtn" aria-label="Menu" aria-expanded="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav id="menu" class="menu" aria-label="Menu principal">
+        <a href="sobre.html">Sobre Nós</a>
+        <a href="politica-editorial.html">Política Editorial</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="mailto:izequelpatrick@gmail.com">Contacto</a>
+        <a href="https://wa.me/258849142023" target="_blank" rel="noopener">WhatsApp 849 142 023</a>
+      </nav>
+    </div>
+    <p class="sub">Notícias claras e artigos científicos • Com as fontes à vista</p>
+    <label class="busca">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Pesquisar artigos ou notícias..." aria-label="Pesquisar">
+    </label>
+  </header>
+
+  <nav class="cats" id="cats" aria-label="Categorias"></nav>
+  <nav class="paises" id="paises" aria-label="Países"></nav>
+
+  <main>
+    <div id="hero"></div>
+    <h3 class="tit">Últimas Publicações</h3>
+    <div class="lista" id="lista"><p class="vazio">A carregar…</p></div>
+  </main>
+
+  <footer>
+    <div class="autor">
+      <img src="data:image/jpeg;base64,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" alt="Izequiel Patrick" width="54" height="54" onerror="this.outerHTML='<div class=ini>IP</div>'">
+      <div>
+        <div class="n">Izequiel Patrick · Professor, Redação Web e SEO</div>
+        <p>Editor do Veranews (Moçambique). Fontes verificadas.</p>
+        <div class="links"><a href="sobre.html">Sobre Nós</a><span>·</span><a href="politica-editorial.html">Política Editorial</a><span>·</span><a href="privacidade.html">Privacidade</a><span>·</span><a href="mailto:izequelpatrick@gmail.com">Contacto</a></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Leitor de notícia/artigo -->
+<div id="leitor" role="dialog" aria-modal="true">
+  <div class="barra"><button id="fechar">← Voltar</button></div>
+  <article id="art"></article>
+</div>
+
+<!-- Chat -->
+<div id="chat" role="dialog" aria-label="Dúvidas">
+  <header><span>Tire as suas dúvidas</span><button id="chatX" aria-label="Fechar">✕</button></header>
+  <div id="msgs"><div class="m b">Olá! Escreva um tema e eu indico os artigos e notícias do Veranews sobre ele.</div></div>
+  <form id="chatF"><input id="chatI" placeholder="Escreva a sua dúvida…" aria-label="Mensagem"><button>Enviar</button></form>
+</div>
+<button id="chatBtn" aria-label="Abrir chat">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4M10 10h4" /></svg>
+</button>
+<div id="google_translate_element"></div>
+
+<script>
+/* ===== Configuração ===== */
+const FONTES = ['noticias.json','artigos.json'];   // estrutura de dados mantida
+const REFRESH_MS = 60*60*1000;                      
+const CATS = ['Todas','Artigos Científicos','Desporto','Tecnologia','Mundo'];
+const PAISES = ['Mundo','Portugal','Brasil','Estados Unidos','Reino Unido','Espanha','Moçambique'];
+const BANDEIRAS={'Mundo':'🌍','Portugal':'🇵🇹','Brasil':'🇧🇷','Moçambique':'🇲🇿','Espanha':'🇪🇸','Estados Unidos':'🇺🇸','Reino Unido':'🇬🇧'};
+let todos=[], cat='Todas', pais=null, termo='';
+
+/* ===== Publicações do Editor (fixas, no topo do feed) — para adicionar outra, copie um bloco abaixo ===== */
+const EDITOR=[
+ {
+  "titulo": "Mondlane questiona capacidade do SERNIC para descodificar chamadas encriptadas e ironiza: “Mark Zuckerberg vai contratar este homem”",
+  "resumo": "Político colocou em dúvida a explicação técnica sobre a origem de uma das principais provas apresentadas pelo Ministério Público no Tribunal Supremo.",
+  "categoria": "Mundo",
+  "pais": "Moçambique",
+  "fonte": "Veranews",
+  "data": "2026-12-15T08:00:00+02:00",
+  "autoria": "Autoria do editor",
+  "conteudo": [
+   "Venâncio Mondlane manifestou dúvidas relativamente à explicação apresentada por um perito do Serviço Nacional de Investigação Criminal (SERNIC) sobre a origem da \"gravação número 1\", considerada uma das principais provas do Ministério Público no processo em que é arguido.",
+   "As declarações foram feitas à saída da 18.ª sessão do julgamento, realizada esta segunda-feira no Tribunal Supremo. Segundo Mondlane, o especialista afirmou em tribunal que o áudio resultou da intercepção de uma chamada efectuada através de uma rede social — protegida por sistema de encriptação — que teria sido posteriormente descodificada pela equipa de investigação.",
+   "## Dúvidas sobre a viabilidade técnica",
+   "A justificação levantou questionamentos por parte do político, que exige esclarecimentos sobre como foi tecnicamente possível realizar tal operação. Mondlane sublinhou que a versão do perito contrasta com as limitações tecnológicas anteriormente apontadas pelo próprio Instituto Nacional das Comunicações de Moçambique (INCM).",
+   "## Ironia dirigida ao fundador da Meta",
+   "Em reacção ao depoimento, Mondlane recorreu ao sarcasmo para contestar o alcance tecnológico atribuído ao técnico do SERNIC, sugerindo aos jornalistas que fizessem chegar as suas declarações ao fundador da Meta, Mark Zuckerberg.",
+   "“Eu acho que era importante vocês cortarem esta minha entrevista e mandarem para o Mark Zuckerberg. Porque acredito que se o Mark Zuckerberg descobrir que houve um homem em Moçambique que conseguiu interceptar uma chamada nas redes sociais, descodificar uma chamada encriptada, de certeza que o vão contratar”, ironizou.",
+   "O arguido acrescentou ainda que, caso a capacidade descrita em tribunal seja tecnicamente comprovada, o especialista poderá alcançar notoriedade e riqueza a nível global: “E este homem vai ficar milionário, porque ninguém consegue fazer isso”, concluiu."
+  ]
+ },
+ {
+  "titulo": "O céu escondido: Como uma Inteligência Artificial descobriu 6.200 mundos invisíveis no nosso Sistema Solar",
+  "resumo": "Imagine olhar para o céu noturno e descobrir que, escondidos na escuridão entre os planetas conhecidos, existem milhares de novos mundos que nunca havíamos notado. Utilizando um algoritmo revolucionário aplicado aos dados iniciais do Observatório Vera C. Rubin, no Chile, cientistas identificaram cerca de 6.200 novos objetos no Sistema Solar em apenas um mês. A lista inclui um asteroide gigante próximo da Terra e um misterioso viajante gelado que leva oito milénios para dar uma volta ao Sol.",
+  "categoria": "Artigos Científicos",
+  "pais": "Mundo",
+  "fonte": "Izequiel Patrick · Veranews",
+  "data": "2026-12-14T07:00:00+02:00",
+  "autoria": "Autoria do editor",
+  "conteudo": [
+   "## 1. Introdução: Os fantasmas silenciosos da nossa vizinhança cósmica",
+   "Durante séculos, acreditámos conhecer a arquitetura básica da nossa vizinhança espacial. Aprendemos na escola a contar os planetas, a localizar a cintura de asteroides entre Marte e Júpiter e a admirar a passagem esporádica de algum cometa brilhante. Contudo, a realidade cósmica é infinitamente mais movimentada — e muito mais difícil de enxergar.",
+   "A cada segundo, milhões de fragmentos de rocha e gelo, vestígios primordiais do nascimento dos planetas há 4,6 mil milhões de anos, cruzam silenciosamente a escuridão. A maioria deles é tão pequena, escura ou distante que escapa até aos telescópios mais poderosos quando analisados pelos olhos humanos ou por softwares tradicionais.",
+   "Em dezembro de 2026, essa cortina de invisibilidade foi rasgada. Uma equipa de investigadores do Asteroid Institute (um programa da B612 Foundation) revelou ao mundo a descoberta de aproximadamente 6.200 novos candidatos a objetos do Sistema Solar. O mais impressionante não é apenas o número, mas a velocidade do feito: todos foram encontrados numa única janela de observação de apenas um mês do Observatório Vera C. Rubin, erguido no topo árido do Cerro Pachón, no Chile.",
+   "Com um único golpe computacional, os cientistas aumentaram em 50% o número de objetos encontrados naquele mesmo conjunto de imagens, provando que o céu guarda segredos que só uma mente artificial consegue decifrar.",
+   "## 2. Metodologia: Ligar pontos no escuro com o algoritmo THOR",
+   "Para entender a magnitude desta proeza, imagine tentar encontrar uma formiga preta a caminhar sobre um tapete escuro, tirando fotografias com flash a cada poucas horas. Nos métodos astronómicos convencionais, um computador precisa de ver um asteroide mover-se várias vezes na mesma noite para traçar um pequeno rasto luminoso — chamado pelos especialistas de tracklet — e confirmar que não se trata apenas de um defeito na câmara ou de um raio cósmico.",
+   "Se o objeto for demasiado ténue para aparecer duas vezes na mesma noite, o software tradicional simplesmente ignora-o. Ele torna-se um fantasma nos arquivos.",
+   "### A revolução sem rastos",
+   "Foi exatamente para caçar estes fantasmas que o engenheiro de investigação Joachim Moeyens e a sua equipa criaram o THOR (Tracklet-less Heliocentric Orbit Recovery, ou Recuperação de Órbita Heliocêntrica sem Segmentos). Em vez de procurar rastos imediatos, o THOR faz o caminho inverso: ele testa milhões de órbitas matematicamente possíveis em torno do Sol e pergunta aos dados: \"Se existisse uma rocha nesta trajetória exata, onde ela estaria nas fotografias de terça-feira, de sexta-feira e da semana seguinte?\"",
+   "Os números por trás deste processamento beiram o inacreditável:",
+   "• O oceano de dados: O algoritmo vasculhou 11.500 fotografias capturadas ao longo de 24 noites de calibração em julho de 2025.",
+   "• Do ruído ao sinal: As câmaras registaram 648 milhões de pontos brilhantes. Depois de filtrar estrelas fixas e galáxias distantes, sobraram 96 milhões de pontos suspeitos.",
+   "• A precisão cirúrgica: Rodando na plataforma de computação em nuvem ADAM, o THOR conectou pontos isolados capturados em noites diferentes. Bastava que um objeto surgisse 10 vezes ao longo de cinco noites distintas para que a sua órbita fosse reconstruída com precisão milimétrica.",
+   "## 3. Resultados: Um zoo cósmico do quintal terrestre aos confins gelados",
+   "Os frutos desta caçada digital já estão a ser validados pelo Minor Planet Center (MPC) da União Astronómica Internacional, que confirmou oficialmente quase cinco mil destes novos membros da família solar. O catálogo revela uma diversidade fascinante de corpos celestes:",
+   "### O gigante de 250 metros e a defesa da Terra",
+   "Entre as descobertas mais críticas estão cinco asteroides cujas trajetórias cruzam as proximidades da órbita terrestre. O destaque absoluto é o 2025 OD743, uma massa rochosa com cerca de 250 metros de diâmetro — o equivalente a um estádio de futebol inteiro a viajar pelo espaço a dezenas de milhares de quilómetros por hora.",
+   "Devido ao seu porte e proximidade relativa, o 2025 OD743 recebeu a etiqueta científica de asteroide potencialmente perigoso. Antes que o alarme soe, os cálculos orbitais trazem alívio: na sua passagem mais próxima, a rocha manterá uma distância segura de 4,5 milhões de quilómetros da órbita da Terra (cerca de 12 vezes a distância até à Lua), sem qualquer risco de impacto nos próximos séculos. Ainda assim, a descoberta serve como um lembrete poderoso: existem gigantes silenciosos na nossa vizinhança, e encontrá-los antes que nos encontrem é a base da defesa planetária.",
+   "### Centauros e um viajante de oito milénios",
+   "Afastando-se da Terra em direção às regiões geladas do Sistema Solar, o algoritmo revelou tesouros ainda mais exóticos:",
+   "• Cerca de duas dúzias de Centauros: Estes corpos misteriosos, que orbitam entre Júpiter e Neptuno, possuem uma natureza dupla — comportam-se metade como asteroides rochosos, metade como cometas gelados. Até hoje, a ciência conhecia apenas cerca de mil deles em todo o cosmos.",
+   "• O mensageiro 2025 NQ585: Talvez a descoberta mais poética de toda a pesquisa seja este objeto solitário. Os cálculos revelam que ele percorre uma órbita tão absurdamente alongada que demora entre 6.000 e 8.000 anos para completar uma única volta ao Sol. A última vez que este corpo passou perto dos planetas gigantes, a humanidade ainda estava a inventar a escrita e a construir as primeiras cidades da Mesopotâmia. Proveniente da remota Nuvem de Oort — uma esfera de gelo situada a mais de 150 mil milhões de quilómetros de distância —, o 2025 NQ585 é provavelmente um cometa adormecido a despertar lentamente à medida que se aproxima do calor solar.",
+   "## 4. Discussão: O que nos espera na próxima década",
+   "O mais fascinante nesta história é que estas 6.200 descobertas foram feitas apenas durante os testes iniciais do Observatório Vera C. Rubin. Com o início oficial da sua missão principal de dez anos — o levantamento Legacy Survey of Space and Time (LSST) —, a maior câmara digital já construída para a astronomia vai fotografar todo o céu do hemisfério sul a cada três ou quatro noites.",
+   "Como observou o astronauta e diretor executivo do Asteroid Institute, Ed Lu, estamos a testemunhar o nascimento de uma nova era: os telescópios gigantes fornecem os olhos, mas são os algoritmos inteligentes que dão visão à ciência. Arquivos antigos de outros observatórios pelo mundo poderão agora ser reabertos e reanalisados com o THOR, revelando milhões de objetos que sempre estiveram lá, à espera de serem vistos.",
+   "## 5. Conclusão",
+   "A descoberta de 6.200 novos corpos celestes num único mês transforma profundamente a nossa perceção do Sistema Solar. Deixamos de enxergar um espaço vazio pontuado por alguns planetas para contemplar um ecossistema dinâmico, vibrante e repleto de relíquias cósmicas. Ao mapear cada rocha e cada fragmento de gelo na escuridão, a ciência não apenas satisfaz a nossa curiosidade ancestral sobre as origens do universo, mas constrói o escudo de conhecimento necessário para proteger a vida na Terra.",
+   "## Referências e Fontes Científicas",
+   "• B612 Foundation / Asteroid Institute (10 dez. 2026). Asteroid Institute Finds More Than 6,000 New Solar System Objects in Rubin Observatory Data. Comunicado de imprensa.",
+   "• B612 Foundation. THOR Discoveries in Rubin Observatory Data: Frequently Asked Questions (aplicação do algoritmo THOR na plataforma ADAM aos dados preliminares do Observatório Vera C. Rubin).",
+   "• International Astronomical Union – (MPC). Confirmação orbital dos objetos 2025 OD743 e 2025 NQ585.",
+   "• Boyle, A. (2026). Asteroid Sleuths Identify 6,200 New Prospects in Rubin Observatory Data. Universe Today."
+  ]
+ },
+ {
+  "titulo": "O fim dos comprimidos diários? Como uma única dose genética está a apagar o colesterol e a vencer o cancro",
+  "resumo": "Imagine substituir décadas de medicação diária contra o colesterol por uma única infusão intravenosa que reprograma o seu fígado para sempre — ou enfrentar um cancro da medula óssea com um anticorpo tão preciso que apaga qualquer vestígio detetável da doença em semanas. Ensaios clínicos divulgados em 2026 confirmam que a medicina acaba de cruzar uma fronteira histórica, trocando o controlo crónico de sintomas pela intervenção definitiva na raiz molecular das doenças.",
+  "categoria": "Artigos Científicos",
+  "pais": "Mundo",
+  "fonte": "Izequiel Patrick · Veranews",
+  "data": "2026-12-14T06:00:00+02:00",
+  "autoria": "Autoria do editor",
+  "conteudo": [
+   "## 1. Introdução: A revolução silenciosa dentro das nossas células",
+   "Durante gerações, o pacto entre a medicina moderna e os pacientes com doenças graves baseou-se na resistência e na rotina. Para quem sofre de colesterol perigosamente elevado, a sentença era tomar estatinas todas as noites, pelo resto da vida, na esperança de evitar um enfarte ou um acidente vascular cerebral. Para quem recebia o diagnóstico de um cancro hematológico, o caminho significava ciclos exaustivos de quimioterapia, seguidos pela angústia constante de uma recaída.",
+   "No encerramento de 2026, uma série de resultados clínicos de alto impacto mostrou que esse paradigma está a ruir. Em vez de tentar bloquear quimicamente os sintomas dia após dia, os cientistas aprenderam a reescrever o manual de instruções genéticas dentro do corpo humano e a treinar anticorpos inteligentes capazes de cercar células tumorais sem lhes dar hipótese de fuga.",
+   "Duas descobertas apresentadas ao longo de 2026 — a edição genética in vivo para doenças cardiovasculares e os anticorpos triespecíficos na oncologia — prometem redefinir o que entendemos por tratamento médico na próxima década.",
+   "## 2. Um lápis molecular no fígado: A cura de dose única para o colesterol",
+   "As doenças cardiovasculares continuam a ser a maior causa de morte no planeta, e o grande vilão por trás do entupimento silencioso das artérias é o excesso de colesterol LDL e triglicéridos. O problema é que milhões de pacientes abandonam os medicamentos diários devido aos efeitos secundários ou simplesmente por esquecimento, expondo-se a riscos fatais.",
+   "A resposta da biotecnologia foi atacar o problema na sua fábrica central: o fígado. Utilizando esferas microscópicas de gordura (nanopartículas lipídicas) como veículos de entrega, os médicos conseguem agora enviar ferramentas da tecnologia CRISPR diretamente para o interior das células hepáticas através de uma simples infusão no braço.",
+   "### Reescrevendo o código do coração",
+   "Dois ensaios clínicos em humanos roubaram a cena científica ao longo de 2026:",
+   "• VERVE-102 (A cirurgia de uma única letra): Ao contrário das versões antigas do CRISPR que cortavam o ADN como uma tesoura, o VERVE-102 funciona como um lápis com borracha microscópica. Ele localiza o gene PCSK9 — responsável por produzir uma proteína que impede o fígado de limpar o colesterol mau do sangue — e altera apenas uma única letra química na sua sequência, desligando-o permanentemente. Nos resultados do ensaio clínico Heart-2, uma única dose reduziu o colesterol LDL dos pacientes em mais de 50% de forma sustentada, impulsionando o tratamento para a Fase 2 de testes clínicos.",
+   "• CTX310 (O ataque duplo aos lípidos): Desenvolvida pela CRISPR Therapeutics, esta terapia tem como alvo o gene ANGPTL3, inspirado em pessoas que nascem naturalmente com uma mutação rara nesse gene e possuem artérias impecáveis durante toda a vida. Os dados de acompanhamento de um ano do ensaio de Fase 1a, apresentados em agosto de 2026 e publicados no New England Journal of Medicine, impressionaram os cardiologistas: na dose mais alta (quatro participantes), uma única aplicação reduziu o colesterol LDL numa média de 53% (chegando a 84% num dos voluntários) e os triglicéridos em 48%. Não foram observadas toxicidades limitantes da dose, e os dois eventos adversos graves registados no ensaio foram avaliados como não relacionados com o tratamento.",
+   "Na prática, uma intervenção médica de poucas horas poderá funcionar como uma vacina permanente contra a aterosclerose, protegendo o coração por décadas sem a necessidade de um único comprimido na mesa de cabeceira.",
+   "## 3. Oncologia de precisão: O anticorpo que cerca o cancro por três lados",
+   "Enquanto a edição genética reescreve o futuro da cardiologia, a imunoterapia acaba de dar um salto quântico no combate ao mieloma múltiplo, um cancro agressivo que ataca as células plasmáticas na medula óssea. Na 68.ª Reunião Anual da Sociedade Americana de Hematologia (ASH 2026), realizada em Nova Orleães, os médicos apresentaram os dados do ensaio clínico MajesTEC-5, protagonizado por uma molécula de engenharia avançada chamada ramantamig.",
+   "### Como vencer a camuflagem tumoral",
+   "Os tumores são mestres da sobrevivência. Os anticorpos terapêuticos tradicionais (chamados biespecíficos) funcionavam como uma ponte: agarravam-se a uma proteína na superfície da célula cancerígena e chamavam uma célula de defesa do sistema imunitário para a destruir. O problema é que, sob ataque, o tumor frequentemente muda de \"disfarce\", escondendo aquela proteína e tornando-se invisível novamente.",
+   "O ramantamig inaugura a era dos anticorpos triespecíficos, eliminando a rota de fuga do tumor através de um cerco molecular simultâneo:",
+   "• Primeiro gancho: Prende-se à proteína BCMA, o marcador clássico das células de mieloma.",
+   "• Segundo gancho: Ancora-se simultaneamente num segundo alvo totalmente distinto, o recetor GPRC5D. Se o tumor tentar esconder um dos marcadores, continua preso pelo outro.",
+   "• O gatilho imunológico: Com a terceira ponta, captura os linfócitos T do próprio paciente através da proteína CD3, arrastando-os diretamente para cima da célula maligna para a eliminar.",
+   "### O silêncio absoluto da doença",
+   "No estudo de Fase 2, 21 pacientes recém-diagnosticados, elegíveis para transplante, receberam o ramantamig combinado com daratumumab e lenalidomida, dois medicamentos já utilizados no mieloma. Os números desafiaram o ceticismo dos especialistas mais experientes:",
+   "• 100% de resposta clínica: Todos os pacientes responderam ao tratamento.",
+   "• Remissão molecular profunda: Ao final do terceiro ciclo, 100% dos pacientes avaliáveis atingiram negatividade de Doença Residual Mínima (DRM). Em termos simples, mesmo usando testes genéticos capazes de analisar cem mil células saudáveis uma a uma, os laboratórios não encontraram nenhuma célula cancerígena sobrevivente.",
+   "• Segurança elevada: Os efeitos colaterais típicos da ativação imunitária mantiveram-se leves a moderados, sem os quadros graves de neurotoxicidade que limitavam terapias celulares mais antigas.",
+   "## 4. Discussão: Entre o milagre científico e a realidade do acesso",
+   "Apesar do otimismo justificado, a comunidade científica mantém os pés assentes na terra. O ensaio do ramantamig é pequeno (21 pacientes) e tem um acompanhamento ainda curto, pelo que só estudos maiores e mais longos dirão se estas respostas se traduzem em controlo duradouro da doença. Alterar o código genético de um ser humano é uma decisão irreversível; por isso, agências reguladoras internacionais exigem que os voluntários das terapias CRISPR sejam monitorizados durante até 15 anos para garantir que nenhuma edição acidental ocorra fora do alvo previsto.",
+   "Além do rigor biológico, ergue-se uma questão ética e económica urgente: como garantir que estas terapias revolucionárias não se tornem um privilégio exclusivo de uma pequena elite financeira? Terapias genéticas e anticorpos triespecíficos exigem fábricas biotecnológicas altamente complexas e investimentos bilionários. O próximo grande desafio da medicina será desenhar modelos de financiamento e produção em escala que levem estas curas aos sistemas públicos de saúde em todo o mundo.",
+   "## 5. Conclusão",
+   "Os marcos clínicos revelados em 2026 assinalam uma mudança de época na história da saúde humana. Ao decifrar a linguagem íntima do ADN e ao desenhar moléculas capazes de guiar o nosso próprio sistema imunitário com precisão cirúrgica, a ciência está a transformar doenças outrora consideradas sentenças crónicas ou fatais em condições tratáveis na sua origem. O futuro da medicina já não se mede pelo número de comprimidos numa receita, mas pela inteligência com que ensinamos o corpo a curar-se a si próprio.",
+   "Nota: Este artigo tem fins informativos e não substitui o aconselhamento de um profissional de saúde. As terapias descritas são experimentais e ainda não estão aprovadas para uso corrente.",
+   "## Referências e Fontes Científicas",
+   "• Raab, M. S., Weinhold, N., Kortüm, M., et al. (2026). Ramantamig, daratumumab, and lenalidomide in patients with transplant-eligible newly diagnosed multiple myeloma (NDMM) in the phase 2 MajesTEC-5 trial. Apresentado na 68.ª Reunião Anual da Sociedade Americana de Hematologia (ASH 2026), Abstract #0110. Resumo no programa da ASH",
+   "• Johnson & Johnson (12 dez. 2026). Johnson & Johnson reports 100% overall response rate with investigational trispecific antibody ramantamig in combination with daratumumab and lenalidomide in newly diagnosed multiple myeloma. Comunicado de imprensa.",
+   "• Laffin, L. J., Nicholls, S. J., Scott, R. S., et al. (2026). Durability of CRISPR-Cas9 gene editing targeting ANGPTL3 with CTX310. New England Journal of Medicine. doi:10.1056/NEJMc2609825",
+   "• CRISPR Therapeutics (28 ago. 2026). CRISPR Therapeutics presents Phase 1a data for CTX310 demonstrating deep and durable ANGPTL3 editing, triglyceride and LDL lowering at ESC Congress 2026. Comunicado de imprensa."
+  ]
+ },
+ {
+  "titulo": "La trampa térmica del Mediterráneo: la ciencia detrás del ciclo extremo de megaincendios y DANAs torrenciales que azota a España",
+  "resumo": "En menos de doce meses, la península ibérica ha experimentado las dos caras más violentas de una atmósfera alterada: veranos marcados por olas de calor tempranas y megaincendios que obligaron a evacuar a decenas de miles de personas, seguidos de otoños en los que sistemas tormentosos descargarón en apenas 24 horas más lluvia de la que suele caer en todo un año. Lejos de ser episodios aislados o simples caprichos del calendario meteorológico, los estudios publicados en 2026 por centros de investigación europeos confirman que España se encuentra en el epicentro de una retroalimentación climática donde el calentamiento acelerado del mar Mediterráneo actúa como un motor de fenómenos extremos.",
+  "categoria": "Artigos Científicos",
+  "pais": "Espanha",
+  "fonte": "Izequiel Patrick · Veranews",
+  "data": "2026-12-15T07:30:00+02:00",
+  "autoria": "Autoria do editor",
+  "conteudo": [
+   "En menos de doce meses, la península ibérica ha experimentado las dos caras más violentas de una atmósfera alterada: veranos marcados por olas de calor tempranas y megaincendios que obligaron a evacuar a decenas de miles de personas, seguidos de otoños en los que sistemas tormentosos descargarón en apenas 24 horas más lluvia de la que suele caer en todo un año. Lejos de ser episodios aislados o simples caprichos del calendario meteorológico, los estudios publicados en 2026 por centros de investigación europeos confirman que España se encuentra en el epicentro de una retroalimentación climática donde el calentamiento acelerado del mar Mediterráneo actúa como un motor de fenómenos extremos.",
+   "El informe internacional State of Wildfires 2025–2026, elaborado con la participación del Centro Europeo de Previsiones Meteorológicas a Plazo Medio (ECMWF) y el sistema satelital Copernicus, aportó cifras contundentes sobre esta nueva realidad. Según sus modelos de atribución climática, las condiciones meteorológicas que impulsaron los incendios récord en España y Portugal fueron tres veces más probables y generaron áreas quemadas tres veces mayores debido al cambio climático provocado por la actividad humana.",
+   "## El efecto \"rebote hidroclimático\" que prepara el combustible del bosque",
+   "Uno de los hallazgos científicos más reveladores del último año explica por qué los bosques mediterráneos se han vuelto tan inflamables incluso después de estaciones relativamente húmedas. Los climatólogos denominan este mecanismo \"rebote hidroclimático\" (hydroclimatic rebound). Cuando periodos anormalmente lluviosos en invierno o primavera estimulan un crecimiento rápido de matorrales y vegetación herbácea, y a continuación irrumpen olas de calor extremo desde finales de primavera, toda esa biomasa recién creada se deseca a una velocidad vertiginosa.",
+   "De acuerdo con los registros de la Agencia Estatal de Meteorología (AEMET) y el Sistema Europeo de Información sobre Incendios Forestales (EFFIS), este patrón transformó miles de hectáreas de monte en auténticos polvorines. En lugares cercanos a grandes núcleos urbanos y zonas forestales del interior, los incendios dejaron de comportarse como fuegos convencionales para convertirse en incendios de sexta generación: tormentas de fuego capaces de generar sus propias corrientes convectivas, lanzar pavesas a kilómetros de distancia y superar la capacidad física de extinción de los medios aéreos y terrestres.",
+   "## Un mar convertido en batería energética para las DANAs",
+   "Cuando llega el otoño y las temperaturas en tierra comienzan a descender, la energía acumulada durante el verano no desaparece: permanece almacenada en las aguas superficiales del mar Mediterráneo, que se calienta a un ritmo un 20% superior al promedio global de los océanos. Ese exceso de calor libera enormes cantidades de vapor de agua hacia las capas bajas de la atmósfera, creando un combustible invisible pero devastador.",
+   "Basta con que una masa de aire frío en altura se descuelgue de la corriente en chorro —formando una Depresión Aislada en Niveles Altos (DANA)— para desencadenar lluvias torrenciales de intensidad extraordinaria. Un ejemplo paradigmático quedó registrado en octubre de 2026, cuando un sistema complejo de dos depresiones, incluida la denominada DANA Adam, descargó más de 630 litros por metro cuadrado en apenas 24 horas en puntos de la Comunidad Valenciana como Pego (Alicante), según los datos oficiales de la AEMET. El choque entre el aire gélido en altura y la humedad saturada procedente de un mar sobrecalentado convierte las nubes de tormenta en auténticas bombas de agua estacionarias.",
+   "## Ciencia preventiva: satélites, modelos de inteligencia artificial y gestión del territorio",
+   "Ante este escenario de doble amenaza —sequía y fuego en verano; inundaciones súbitas en otoño—, investigadores del Consejo Superior de Investigaciones Científicas (CSIC) y de la Agencia Espacial Europea (ESA) coinciden en que la respuesta debe combinar tecnología de alerta temprana con una transformación profunda en la gestión del paisaje.",
+   "En el ámbito tecnológico, satélites como EarthCARE y la constelación Copernicus Sentinel permiten hoy vigilar en tiempo real la humedad del suelo, la temperatura superficial del mar y la dispersión de aerosoles, alimentando modelos predictivos como el sistema SPARKY del ECMWF. Sin embargo, los ecólogos forestales del CSIC subrayan que ningún satélite apaga un incendio por sí solo: resulta imprescindible recuperar el mosaico agroforestal tradicional, reducir la continuidad de masa forestal abandonada y adaptar el urbanismo litoral e interior para convivir con lluvias cada vez más concentradas y violentas.",
+   "## Fuentes y referencias científicas",
+   "• European Centre for Medium-Range Weather Forecasts (ECMWF) (2026): \"State of Wildfires 2025–2026 report outlines record-breaking fire season for Spain and Portugal\".",
+   "• Agencia Estatal de Meteorología (AEMET) (2026): Informes climatológicos estacionales y análisis sinópticos de los episodios de DANA en el litoral mediterráneo.",
+   "• Agencia Espacial Europea (ESA) / Programa Copernicus (2026): \"Wildfires, drought and extreme heat, 2026\" (datos de monitoreo satelital Sentinel y EarthCARE).",
+   "• Consejo Superior de Investigaciones Científicas (CSIC): Estudios sobre ecología del fuego y dinámica térmica de la cuenca mediterránea."
+  ]
+ },
+ {
+  "titulo": "El día en que el sol se apagó al atardecer sobre España: lo que la ciencia descubrió durante el histórico eclipse total de 2026",
+  "resumo": "Durante poco más de cien segundos, en pleno atardecer del 12 de agosto de 2026, el cielo de media España sufrió una transformación que ninguna persona viva en la península había presenciado desde 1905. A medida que la Luna se interpuso con precisión matemática frente al disco solar, la temperatura descendió bruscamente, el viento cambió de dirección y una franja de 290 kilómetros de ancho —desde Galicia hasta las Islas Baleares— quedó sumida en un crepúsculo irreal. Más allá del asombro colectivo que movilizó a millones de ciudadanos y viajeros, aquel fenómeno inauguró el llamado \"Trío Ibérico\", una secuencia astronómica excepcional que convierte a España en el epicentro mundial de la física solar entre 2026 y 2028.",
+  "categoria": "Artigos Científicos",
+  "pais": "Espanha",
+  "fonte": "Izequiel Patrick · Veranews",
+  "data": "2026-12-15T07:20:00+02:00",
+  "autoria": "Autoria do editor",
+  "conteudo": [
+   "Durante poco más de cien segundos, en pleno atardecer del 12 de agosto de 2026, el cielo de media España sufrió una transformación que ninguna persona viva en la península había presenciado desde 1905. A medida que la Luna se interpuso con precisión matemática frente al disco solar, la temperatura descendió bruscamente, el viento cambió de dirección y una franja de 290 kilómetros de ancho —desde Galicia hasta las Islas Baleares— quedó sumida en un crepúsculo irreal. Más allá del asombro colectivo que movilizó a millones de ciudadanos y viajeros, aquel fenómeno inauguró el llamado \"Trío Ibérico\", una secuencia astronómica excepcional que convierte a España en el epicentro mundial de la física solar entre 2026 y 2028.",
+   "Según los cálculos del Observatorio Astronómico Nacional, dependiente del Instituto Geográfico Nacional (IGN), el eclipse total del 12 de agosto de 2026 marcó apenas el primer acto de una trilogía celestial rarísima: volverá a repetirse con otro eclipse total el 2 de agosto de 2027 en el sur peninsular y culminará con un eclipse anular el 26 de enero de 2028. Para la comunidad astrofísica europea, esta sucesión ofrece un laboratorio natural irrepetible para responder preguntas que ni siquiera los telescopios espaciales más sofisticados pueden resolver por sí solos.",
+   "## El enigma térmico de la corona solar",
+   "A simple vista, el Sol parece una esfera uniforme de luz cegadora, pero su atmósfera exterior —la corona solar— esconde uno de los mayores misterios de la astrofísica moderna. Mientras que la superficie visible del Sol ronda los 5.500 grados Celsius, su corona alcanza temperaturas superiores al millón de grados. Comprender cómo se transfiere esa energía hacia el exterior es vital para predecir las tormentas geomagnéticas que pueden dañar satélites, redes eléctricas y sistemas de navegación en la Tierra.",
+   "Durante un eclipse total, la Luna actúa como un ocultador natural perfecto, bloqueando el brillo intenso de la fotosfera sin generar las distorsiones ópticas de los coronógrafos artificiales. Tal como destacó la Agencia Espacial Europea (ESA) en sus campañas científicas desplegadas en Teruel y León, los instrumentos terrestres pudieron observar la corona interna con una nitidez extraordinaria, combinando esas mediciones con los datos simultáneos de misiones orbitales como Solar Orbiter y Proba-3. Esta sinergia permite cartografiar los campos magnéticos solares en el momento exacto en que se originan las eyecciones de masa coronal.",
+   "## Un experimento a escala nacional sobre la atmósfera y la red eléctrica",
+   "El impacto del eclipse de agosto de 2026 no se limitó al espacio exterior; también provocó una perturbación medible en la propia atmósfera terrestre y en las infraestructuras energéticas de España. Al cortarse súbitamente la radiación ultravioleta que ioniza las capas altas de la atmósfera, la ionosfera experimentó un enfriamiento rápido similar al de una noche acelerada, generando ondas atmosféricas que alteran la propagación de las señales de radio y los sistemas de posicionamiento por satélite (GNSS).",
+   "Al mismo tiempo, los ingenieros del sistema eléctrico español monitorizaron en tiempo real una prueba de estrés sin precedentes. Con una matriz energética altamente apoyada en la generación fotovoltaica, la caída brusca de la radiación solar durante el ocaso exigió una coordinación milimétrica entre centrales hidroeléctricas, ciclos combinados y sistemas de almacenamiento para compensar la pérdida temporal de megavatios sin comprometer la estabilidad del suministro. Los datos recopilados sirven hoy como modelo de referencia para otros países europeos en plena transición energética.",
+   "## Cómo prepararse científicamente para los eclipses de 2027 y 2028",
+   "El paso del eclipse de 2026 dejó además una valiosa lección de divulgación científica y seguridad ocular. Tanto el IGN como los colegios oficiales de ópticos-optometristas insistieron en que observar el Sol sin protección homologada —incluso cuando está cubierto en un 99%— puede provocar retinopatía solar irreversible en cuestión de segundos. Solo las gafas certificadas bajo la norma internacional EN ISO 12312-2:2015 garantizan el filtrado seguro de la radiación ultravioleta e infrarroja durante las fases parciales.",
+   "Con la mirada puesta en el 2 de agosto de 2027, cuando la franja de totalidad cruzará el estrecho de Gibraltar, Ceuta, Melilla, Cádiz, Málaga, Granada y Almería durante la mañana —ofreciendo hasta más de cuatro minutos de oscuridad total en el extremo sur—, los observatorios españoles ya preparan nuevas redes de telescopios portátiles y proyectos de ciencia ciudadana. Después de esperar más de un siglo para volver a ver el día convertirse en noche, España vive una década dorada donde el cielo vuelve a ser el motor de la curiosidad científica.",
+   "## Fuentes y referencias científicas",
+   "• Instituto Geográfico Nacional (IGN España) / Observatorio Astronómico Nacional (2026): \"Eclipses visibles en España 2026, 2027 y 2028 — Cálculo astronómico y visibilidad\".",
+   "• Agencia Espacial Europea (ESA) (2026): \"2026–2028 solar eclipses crossing Spain\" y reportes científicos de las misiones Solar Orbiter y Proba-3.",
+   "• Ministerio de Transportes y Movilidad Sostenible (España): Guías oficiales de observación segura y normativa ISO 12312-2:2015."
+  ]
+ },
+ {
+  "titulo": "Uma fortaleza de biossegurança máxima conectada a um acelerador de partículas: o projeto inédito que o Brasil ergue em Campinas",
+  "resumo": "Imagine observar, em tempo real e em escala nanométrica, o exato instante em que um vírus desconhecido invade uma célula humana — tudo isso dentro de uma estrutura blindada com pressão negativa, múltiplas câmaras de descontaminação e trajes pressurizados com suprimento independente de oxigênio. O que parece roteiro de ficção científica está saindo do papel no interior de São Paulo e promete colocar o Brasil em uma posição singular na ciência mundial: a construção do Projeto Orion, o primeiro laboratório de nível de biossegurança 4 (NB4) da América Latina e o único do planeta conectado diretamente a uma fonte de luz síncrotron de quarta geração.",
+  "categoria": "Artigos Científicos",
+  "pais": "Brasil",
+  "fonte": "Izequiel Patrick · Veranews",
+  "data": "2026-12-15T07:10:00+02:00",
+  "autoria": "Autoria do editor",
+  "conteudo": [
+   "Imagine observar, em tempo real e em escala nanométrica, o exato instante em que um vírus desconhecido invade uma célula humana — tudo isso dentro de uma estrutura blindada com pressão negativa, múltiplas câmaras de descontaminação e trajes pressurizados com suprimento independente de oxigênio. O que parece roteiro de ficção científica está saindo do papel no interior de São Paulo e promete colocar o Brasil em uma posição singular na ciência mundial: a construção do Projeto Orion, o primeiro laboratório de nível de biossegurança 4 (NB4) da América Latina e o único do planeta conectado diretamente a uma fonte de luz síncrotron de quarta geração.",
+   "Erguido no campus do Centro Nacional de Pesquisa em Energia e Materiais (CNPEM), em Campinas, o complexo nasce de uma lição dura deixada pelas emergências sanitárias recentes. Durante a pandemia de covid-19, o Brasil demonstrou excelência na vigilância genômica e na produção de imunizantes, mas esbarrou em uma limitação estrutural crítica: a ausência de instalações de contenção máxima capazes de manipular com segurança patógenos de altíssimo risco biológico sem depender de laboratórios nos Estados Unidos ou na Europa.",
+   "## Por que o nível NB4 muda o patamar da soberania científica",
+   "Na escala internacional de biossegurança, os laboratórios são classificados de NB1 a NB4 conforme o grau de periculosidade dos agentes biológicos estudados. Enquanto instalações NB3 lidam com microrganismos graves para os quais já existem tratamentos ou vacinas estabelecidas, o nível NB4 é reservado aos patógenos da classe 4 — agentes altamente transmissíveis, capazes de causar doenças letais e para os quais ainda não há cura ou profilaxia eficaz, como os vírus Ebola, Marburg, Lassa ou novas ameaças zoonóticas emergentes.",
+   "Com área ampliada para 29 mil metros quadrados e investimento estimado em R$ 1,5 bilhão com recursos do Fundo Nacional de Desenvolvimento Científico e Tecnológico (FNDCT), o Projeto Orion foi concebido para eliminar essa vulnerabilidade estratégica. De acordo com o cronograma técnico divulgado pelo CNPEM e pelo Ministério da Ciência, Tecnologia e Inovação (MCTI), as obras civis avançam com previsão de conclusão até o final de 2027, incorporando sistemas redundantes de filtragem de ar HEPA, tratamento térmico de efluentes e protocolos rigorosos de treinamento em ambientes simulados (mock-ups).",
+   "## O casamento inédito entre o Orion e o acelerador Sirius",
+   "O verdadeiro diferencial que atrai olhares de centros de pesquisa de todo o mundo, contudo, não está apenas nas paredes blindadas do Orion, mas na sua integração física com o Sirius, o superlaboratório brasileiro de luz síncrotron. Batizado em referência à constelação de Órion — cujas três estrelas centrais, conhecidas como as Três Marias, apontam no céu diretamente para a estrela Sirius —, o novo complexo será interligado ao acelerador de partículas por três linhas de luz dedicadas: Sibipiruna, Timbó e Hibisco.",
+   "Na prática, essa conexão elimina um obstáculo histórico da virologia estrutural. Tradicionalmente, para estudar um patógeno perigoso em um acelerador de partículas, os cientistas precisam inativar o vírus quimicamente antes de transportá-lo, um processo que frequentemente deforma sua estrutura tridimensional e oculta mecanismos vitais de infecção. Com as linhas de luz penetrando diretamente na área de contenção do Orion, os pesquisadores poderão utilizar raios X de altíssimo brilho e técnicas avançadas de criomicroscopia eletrônica para visualizar patógenos ativos interagindo com células e tecidos vivos, preservando sua arquitetura original.",
+   "## Antecipando respostas para futuras epidemias na América do Sul",
+   "A localização geográfica desse complexo confere ao projeto uma relevância que ultrapassa as fronteiras brasileiras. A América do Sul abriga uma das maiores biodiversidades do planeta, incluindo extensas áreas tropicais onde a pressão do desmatamento e as mudanças climáticas aumentam o contato entre a fauna silvestre e as populações humanas — o cenário clássico para o transbordamento zoonótico (spillover) de novos vírus, como arenavírus e hantavírus sul-americanos.",
+   "Ao reunir no mesmo espaço físico pesquisa básica, bioimagem avançada e ensaios pré-clínicos, o Orion permitirá acelerar drasticamente a descoberta de alvos moleculares para antivirais e vacinas. Em vez de enviar amostras biológicas ao exterior e aguardar meses por resultados, equipes brasileiras e sul-americanas poderão isolar, caracterizar e testar candidatos terapêuticos em território nacional, reduzindo o tempo de resposta diante de surtos emergentes.",
+   "## Formação de especialistas e cooperação internacional",
+   "Construir uma infraestrutura desse porte exige muito mais do que concreto, aço e equipamentos de ponta; demanda uma geração de cientistas, engenheiros e técnicos altamente treinados para operar sob padrões extremos de segurança. Por isso, o CNPEM já iniciou programas intensivos de capacitação em biossegurança NB3 e seminários internacionais com especialistas de instituições que operam instalações semelhantes na América do Norte e na Europa.",
+   "Quando entrar em plena operação, o Projeto Orion não será apenas um escudo sanitário para o Brasil. Será uma plataforma aberta à comunidade científica internacional, transformando Campinas em um polo global para decifrar os segredos dos microrganismos mais desafiadores da natureza antes que eles se transformem na próxima crise de saúde pública.",
+   "## Fontes e referências científicas",
+   "• Centro Nacional de Pesquisa em Energia e Materiais (CNPEM) (2026): \"Projeto Orion — Complexo laboratorial para pesquisa avançada em patógenos\" e comunicados técnicos sobre as linhas de luz Sibipiruna, Timbó e Hibisco.",
+   "• Academia Brasileira de Ciências (ABC): Análise técnica \"Projeto Orion: desafios, custos e benefícios de uma infraestrutura inédita no mundo\".",
+   "• Ministério da Ciência, Tecnologia e Inovação (MCTI) / FNDCT: Documentação técnica e cronograma de implantação do complexo NB4 em Campinas."
+  ]
+ },
+ {
+  "titulo": "O mapa secreto de 9 bilhões de letras: como uma inteligência artificial está decifrando o que a medicina chamava de \"DNA lixo\"",
+  "resumo": "Durante décadas, a biologia molecular enfrentou um paradoxo desconcertante: apenas 2% do genoma humano contém as instruções diretas para fabricar as proteínas que mantêm o nosso corpo vivo. Os outros 98% — uma vastidão silenciosa de três bilhões de pares de bases — foram durante muito tempo apelidados de \"DNA lixo\", um território obscuro onde mutações pareciam ocorrer sem explicação aparente, mas que frequentemente escondiam a raiz de doenças graves como o câncer e distúrbios neurológicos raros. Em 2026, essa fronteira invisível começou finalmente a ceder graças a uma virada tecnológica que está reescrevendo os manuais de genética.",
+  "categoria": "Artigos Científicos",
+  "pais": "Brasil",
+  "fonte": "Izequiel Patrick · Veranews",
+  "data": "2026-12-15T07:00:00+02:00",
+  "autoria": "Autoria do editor",
+  "conteudo": [
+   "Durante décadas, a biologia molecular enfrentou um paradoxo desconcertante: apenas 2% do genoma humano contém as instruções diretas para fabricar as proteínas que mantêm o nosso corpo vivo. Os outros 98% — uma vastidão silenciosa de três bilhões de pares de bases — foram durante muito tempo apelidados de \"DNA lixo\", um território obscuro onde mutações pareciam ocorrer sem explicação aparente, mas que frequentemente escondiam a raiz de doenças graves como o câncer e distúrbios neurológicos raros. Em 2026, essa fronteira invisível começou finalmente a ceder graças a uma virada tecnológica que está reescrevendo os manuais de genética.",
+   "O ponto de inflexão ganhou forma com a consolidação do AlphaGenome, um modelo de inteligência artificial desenvolvido pela Google DeepMind e detalhado em estudo publicado na revista científica Nature. Diferente das ferramentas anteriores, que analisavam pequenos trechos isolados do código genético como quem lê palavras soltas fora de contexto, a nova arquitetura consegue processar sequências contínuas de até um milhão de letras de DNA de uma só vez, mantendo uma precisão capaz de identificar o impacto de uma única alteração molecular.",
+   "## A gramática invisível que controla nossas células",
+   "Para compreender a dimensão desse avanço, é preciso imaginar o genoma humano não como uma simples lista de ingredientes, mas como uma complexa partitura musical. Enquanto os 2% codificadores representam as notas musicais propriamente ditas, os 98% restantes funcionam como os sinais de andamento, volume e pausa que determinam qual instrumento toca em cada momento. Quando uma única letra sofre uma mutação nessa região regulatória, um gene saudável pode ser silenciado no momento errado ou ativado de forma descontrolada, dando origem a um tumor.",
+   "Segundo os dados divulgados pela equipe de pesquisa da DeepMind e publicados na Nature, o sistema demonstrou desempenho superior em 25 de 26 testes rigorosos de previsão de efeitos de variantes genéticas. Ele mapeia simultaneamente onze processos biológicos distintos — incluindo a acessibilidade da cromatina, a ligação de fatores de transcrição e o splicing (o mecanismo celular de edição de mensagens genéticas). Na prática, os cientistas passaram a enxergar, antes mesmo de realizar experimentos demorados em bancada, como uma alteração minúscula no DNA altera o comportamento de uma célula específica.",
+   "## Nove bilhões de possibilidades mapeadas em um único atlas",
+   "O salto seguinte ocorreu em setembro de 2026, quando os pesquisadores apresentaram o AlphaGenome Atlas, um repositório aberto de um petabyte que pré-calculou o efeito regulatório de todas as nove bilhões de mutações de letra única teoricamente possíveis no genoma humano de referência. Em novembro do mesmo ano, o lançamento do AlphaGenome 2 ampliou ainda mais essa capacidade ao incorporar dados de mais de 107 milhões de perfis celulares individuais distribuídos por 68 tipos de tecidos humanos e murinos.",
+   "Essa evolução resolve um dos maiores gargalos da medicina moderna: a especificidade celular. Uma mesma mutação genética pode ser completamente inofensiva em uma célula da pele, mas devastadora em um neurônio ou em uma célula do tecido mamário. Ao permitir que médicos e geneticistas consultem pontuações de impacto específicas por tipo de célula, a tecnologia encurta caminhos que antes exigiam anos de investigação laboratorial.",
+   "## O impacto direto na pesquisa oncológica e nas doenças raras",
+   "No Brasil, onde instituições como o Instituto Nacional de Câncer (INCA) e centros apoiados pela Fundação de Amparo à Pesquisa do Estado de São Paulo (FAPESP) lideram estudos sobre a diversidade genômica da população latino-americana, ferramentas de predição em larga escala representam uma oportunidade estratégica. Populações miscigenadas frequentemente apresentam variantes genéticas pouco representadas nos bancos de dados tradicionais da Europa e da América do Norte, o que dificulta o diagnóstico preciso de síndromes hereditárias.",
+   "Com modelos capazes de interpretar o efeito funcional de variantes inéditas sem depender exclusivamente de comparações históricas, pesquisadores brasileiros ganham um instrumento poderoso para identificar biomarcadores precoces de leucemias — como as mutações associadas ao oncogene TAL1, já validadas nos testes iniciais da plataforma — e desenhar terapias-alvo mais eficazes.",
+   "## Os limites éticos e o futuro da clínica médica",
+   "Apesar do entusiasmo da comunidade científica, os próprios criadores da tecnologia alertam que a inteligência artificial não substitui a validação clínica nem o julgamento médico. Prever que uma alteração no DNA desregula um gene é apenas o primeiro passo; transformar esse diagnóstico em um medicamento seguro exige ensaios biológicos rigorosos, estudos toxicológicos e protocolos éticos sólidos.",
+   "Ainda assim, o silêncio daqueles 98% do nosso código genético começa a dar lugar a uma linguagem compreensível. Ao transformar bilhões de letras antes indecifráveis em mapas funcionais acessíveis, a ciência dá um passo decisivo rumo a uma medicina em que o tratamento não será apenas adaptado à doença, mas desenhado sob medida para a assinatura molecular de cada paciente.",
+   "## Fontes e referências científicas",
+   "• Nature (2026): \"Advancing regulatory variant effect prediction with AlphaGenome\" (DOI: 10.1038/s41586-025-10014-0).",
+   "• Google DeepMind Research (2026): \"AlphaGenome Atlas: a high-resolution map of human DNA\" e \"AlphaGenome 2: Deciphering how cells read DNA to better understand disease\".",
+   "• Chemical & Engineering News (C&EN) / IEEE Spectrum (2026): Análises técnicas sobre o mapeamento de variantes não codificadoras."
+  ]
+ },
+ {
+  "titulo": "Dos horas que cambian el tablero político español: Sánchez y Feijóo pactan el traspaso de poderes y el PP integra a Vox en el equipo de transición",
+  "resumo": "Después de más de dos semanas de bloqueo institucional tras las elecciones generales anticipadas del pasado 29 de noviembre, el Palacio de la Moncloa fue escenario este lunes de un movimiento decisivo que ha acaparado el debate en las redes sociales españolas. El presidente del Gobierno en funciones, Pedro Sánchez, y el líder del Partido Popular, Alberto Núñez Feijóo, mantuvieron una reunión de dos horas que culminó con el acuerdo para constituir de inmediato un equipo conjunto encargado de coordinar el traspaso de poderes.",
+  "categoria": "Mundo",
+  "pais": "Espanha",
+  "fonte": "Euronews",
+  "link": "https://www.euronews.com/2026/12/14/spains-outgoing-pm-pedro-sanchez-meets-right-wing-rival-to-discuss-power-handover",
+  "data": "2026-12-15T09:10:00+02:00",
+  "autoria": "Autoria do editor",
+  "conteudo": [
+   "Después de más de dos semanas de bloqueo institucional tras las elecciones generales anticipadas del pasado 29 de noviembre, el Palacio de la Moncloa fue escenario este lunes de un movimiento decisivo que ha acaparado el debate en las redes sociales españolas. El presidente del Gobierno en funciones, Pedro Sánchez, y el líder del Partido Popular, Alberto Núñez Feijóo, mantuvieron una reunión de dos horas que culminó con el acuerdo para constituir de inmediato un equipo conjunto encargado de coordinar el traspaso de poderes.",
+   "La noticia dio un giro aún más viral minutos después, cuando Feijóo confirmó en rueda de prensa que ha invitado formalmente a Vox —formación liderada por Santiago Abascal, que obtuvo 52 escaños y resulta imprescindible para articular una mayoría parlamentaria frente a los 132 diputados del PP— a participar directamente en dicho comité de transición, una propuesta que el partido ya ha aceptado.",
+   "## Un documento de 93 puntos y el choque por la agenda europea",
+   "Aunque el encuentro permitió abrir un canal formal de intercambio de documentación entre el Ejecutivo saliente y el equipo designado por Génova, las tensiones de fondo siguen marcando el pulso político. El Partido Popular puso sobre la mesa un exigente documento de 93 puntos en el que reclama que el Gobierno en funciones congele nombramientos en altos cargos, limite nuevos compromisos de gasto público y descarte cualquier medida de gracia o indulto antes de la investidura.",
+   "La transición española también ha generado eco directo en Bruselas. El presidente del Consejo Europeo, António Costa, se vio obligado a aplazar hasta la segunda mitad de enero las negociaciones sobre el próximo presupuesto plurianual de la Unión Europea a la espera de que España cuente con un Ejecutivo plenamente operativo. Paralelamente, el Gobierno en funciones solicitó posponer en la UE el debate sobre el levantamiento de sanciones a la presidenta encargada de Venezuela, Delcy Rodríguez, tras la oposición expresa del PP a que se adoptara una decisión de tal calado durante el periodo de interinidad.",
+   "## El desafío de la gobernabilidad antes de Navidad",
+   "Mientras los equipos técnicos coordinados por Marta Varela y Alma Ezcurra comienzan a revisar el estado de las cuentas públicas, los acuerdos sobre Gibraltar y las relaciones bilaterales con Marruecos, el foco de la opinión pública se traslada ahora a la mesa de negociación entre el PP y Vox. Feijóo ha defendido la discreción de las conversaciones asegurando que cualquier pacto final será plenamente transparente ante los ciudadanos, en un momento en que la polarización política vuelve a situarse entre las principales preocupaciones sociales del país.",
+   "Fuentes consultadas: Presidencia del Gobierno (La Moncloa), Partido Popular, Onda Cero y Euronews España."
+  ]
+ },
+ {
+  "titulo": "Silêncio na floresta e comoção mundial: o legado de nove décadas do Cacique Raoni após o decreto de luto oficial no Brasil",
+  "resumo": "Uma voz que atravessou oceanos, enfrentou ditaduras e transformou o cocar e o botoque labial em símbolos universais de resistência ecológica calou-se definitivamente, deixando um vazio difícil de mensurar na defesa das florestas tropicais. A morte do líder indígena Kayapó Raoni Metuktire, aos 94 anos, no município mato-grossense de Peixoto de Azevedo, provocou uma onda imediata de homenagens nas redes sociais e levou o presidente Luiz Inácio Lula da Silva a decretar três dias de luto oficial em todo o território brasileiro.",
+  "categoria": "Mundo",
+  "pais": "Brasil",
+  "fonte": "Euronews",
+  "link": "https://www.euronews.com/2026/12/14/brazil-declares-three-days-of-national-mourning-for-amazon-activist-chief-raoni",
+  "data": "2026-12-15T09:20:00+02:00",
+  "autoria": "Autoria do editor",
+  "conteudo": [
+   "Uma voz que atravessou oceanos, enfrentou ditaduras e transformou o cocar e o botoque labial em símbolos universais de resistência ecológica calou-se definitivamente, deixando um vazio difícil de mensurar na defesa das florestas tropicais. A morte do líder indígena Kayapó Raoni Metuktire, aos 94 anos, no município mato-grossense de Peixoto de Azevedo, provocou uma onda imediata de homenagens nas redes sociais e levou o presidente Luiz Inácio Lula da Silva a decretar três dias de luto oficial em todo o território brasileiro.",
+   "Internado em estado grave no último sábado após complicações decorrentes de uma infecção pulmonar e insuficiência renal — meses depois de receber o diagnóstico de um tumor no sistema digestivo em setembro —, Raoni não resistiu nesta segunda-feira. A notícia rapidamente dominou as plataformas digitais no Brasil e na Europa, onde chefes de Estado, ambientalistas e cidadãos comuns passaram a compartilhar imagens históricas de suas décadas de mobilização.",
+   "## Da Amazônia para os palcos globais",
+   "Nascido no coração do território Kayapó, Raoni ganhou projeção nacional ainda na década de 1970, quando se ergueu contra a abertura da rodovia Transamazônica durante o regime militar brasileiro. Naquele período, alertava com firmeza que o avanço desordenado sobre a mata virgem significava o extermínio cultural e físico dos povos originários.",
+   "Ao longo dos anos 1980 e 1990, sua cruzada ultrapassou as fronteiras da América do Sul. Ao lado de artistas internacionais e lideranças políticas, percorreu capitais europeias e norte-americanas denunciando o garimpo ilegal, a extração predatória de madeira e as grandes obras de infraestrutura que ameaçavam o equilíbrio climático da bacia amazônica. Em 2023, sua trajetória voltou ao centro das atenções ao subir a rampa do Palácio do Planalto na posse presidencial, reafirmando o protagonismo indígena na agenda ambiental contemporânea.",
+   "## Repercussão política e homenagem oficial",
+   "Em pronunciamento divulgado nas redes sociais, o presidente Lula descreveu o líder Kayapó como um \"gigante\" e uma referência incontornável na proteção da natureza e dos povos que vivem em harmonia com ela. Segundo o chefe do Executivo, as denúncias feitas por Raoni sobre a destruição da floresta e o descaso histórico com as comunidades indígenas ressoaram muito além das divisas brasileiras, despertando consciências em todo o planeta.",
+   "Para analistas ambientais e lideranças do movimento indígena, o desafio agora é manter viva a articulação política que Raoni construiu ao longo de mais de meio século. Enquanto comunidades do Xingu preparam os rituais tradicionais de despedida, o mundo acompanha o encerramento de um capítulo histórico da luta ambiental moderna.",
+   "Fontes consultadas: Presidência da República (Diário Oficial / comunicados oficiais), Agência Brasil e cobertura internacional (AFP / Euronews)."
+  ]
+ }
+];
+
+/* ===== Utilitários ===== */
+const $=id=>document.getElementById(id);
+const norm=s=>(s||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function fmtData(d){const x=new Date(d);return isNaN(x)?(d||''):`${x.getDate()} ${MESES[x.getMonth()]} ${x.getFullYear()}`}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function lista(j){if(Array.isArray(j))return j;for(const k in j||{})if(Array.isArray(j[k]))return j[k];return[]}
+function paras(t){return Array.isArray(t)?t.map(String):(t||'').toString().split(/\n+/).map(s=>s.trim()).filter(Boolean)}
+
+/* ===== Capas originais (sem imagens de terceiros) ===== */
+const CAPAS={desport:['#16A34A','#064E3B','⚽'],cient:['#7C3AED','#312E81','🔬'],tecnolog:['#2563EB','#1E1B4B','💻']};
+function capa(cat){
+  const c=norm(cat),k=Object.keys(CAPAS).find(k=>c.includes(k)),[a,b,e]=CAPAS[k]||['#4B5563','#111827','🌍'];
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='400' height='260' fill='url(#g)'/><text x='200' y='150' font-size='90' text-anchor='middle'>${e}</text></svg>`;
+  return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+
+/* ===== Notícias ao vivo, tudo dentro do index ===== */
+const GN=q=>'https://news.google.com/rss/search?hl=pt-PT&gl=PT&ceid=PT:pt-150&q='+encodeURIComponent(q);
+// [url, categoria, país, fonte, nº de itens, é Google Notícias]
+const RSS=[
+ ['https://ge.globo.com/rss/ge/','Desporto','Mundo','ge',6,0],
+ ['https://ge.globo.com/rss/ge/futebol/','Desporto','Brasil','ge',5,0],
+ [GN('futebol Liga dos Campeões'),'Desporto','Mundo','',5,1],
+ [GN('Premier League futebol'),'Desporto','Reino Unido','',5,1],
+ [GN('La Liga Real Madrid Barcelona'),'Desporto','Espanha','',5,1],
+ [GN('Serie A futebol Itália Inter Juventus Milan'),'Desporto','Mundo','',4,1],
+ [GN('Bundesliga Bayern Dortmund'),'Desporto','Mundo','',4,1],
+ [GN('Ligue 1 PSG futebol'),'Desporto','Mundo','',4,1],
+ [GN('futebol Portugal Benfica Sporting Porto'),'Desporto','Portugal','',5,1],
+ [GN('Brasileirão Flamengo Palmeiras futebol'),'Desporto','Brasil','',4,1],
+ [GN('desporto Moçambique'),'Desporto','Moçambique','',3,1],
+ [GN('Portugal notícias'),'Mundo','Portugal','',4,1],
+ [GN('Brasil notícias'),'Mundo','Brasil','',4,1],
+ [GN('economia mundial'),'Mundo','Mundo','',3,1],
+ [GN('inteligência artificial tecnologia'),'Tecnologia','Mundo','',4,1],
+ [GN('saúde ciência descoberta estudo'),'Artigos Científicos','Mundo','',4,1],
+ ['https://feeds.bbci.co.uk/portuguese/rss.xml','Mundo','Mundo','BBC News Brasil',4,0],
+ ['https://rss.dw.com/xml/rss-br-all','Mundo','Mundo','DW',3,0],
+ ['https://pt.euronews.com/rss?format=mrss','Mundo','Mundo','Euronews',3,0],
+ [GN('Moçambique'),'Mundo','Moçambique','',5,1],
+ ['https://opais.co.mz/feed/','Mundo','Moçambique','O País',3,0],
+ [GN('Estados Unidos'),'Mundo','Estados Unidos','',4,1],
+ [GN('Espanha'),'Mundo','Espanha','',4,1],
+ [GN('Reino Unido'),'Mundo','Reino Unido','',3,1],
+ ['https://observador.pt/feed/','Mundo','Portugal','Observador',3,0],
+ ['https://g1.globo.com/rss/g1/tecnologia/','Tecnologia','Mundo','g1',3,0],
+ ['https://g1.globo.com/rss/g1/ciencia-e-saude/','Artigos Científicos','Mundo','g1',3,0]
+];
+const limpa=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
+const frase=t=>{t=limpa(t);const m=t.match(/^(.{40,220}?[.!?])(\s|$)/);return m?m[1]:t.slice(0,200)};
+const pt=t=>/[.!?]$/.test(t)?t:t+'.';
+
+/* Redação: estrutura de jornal, com a leitura da redação fundida no texto (sem caixa de opinião) */
+function redacao(o){
+  const c=norm(o.categoria),f=o.fonte||'a fonte original',rel=o.rel||[];
+  const lead=o.resumo&&norm(o.resumo)!==norm(o.titulo)?frase(o.resumo):'';
+  const p1=lead?pt(lead):`${f} dá conta de que ${pt(o.titulo.charAt(0).toLowerCase()+o.titulo.slice(1))}`;
+  const p2=rel.length
+    ?`O assunto não ficou só numa fonte. Segundo a imprensa consultada, ${rel.map(r=>`${r.f} destaca que ${pt(r.t.charAt(0).toLowerCase()+r.t.slice(1)).replace(/\.$/,'')}`).join('; ')}. Quando várias redações abordam o mesmo tema, é sinal de que a informação tem peso e merece acompanhamento atento.`
+    :`A informação foi divulgada por ${f} e, no momento da publicação, é essa a fonte principal do assunto. À medida que surgirem declarações oficiais, confirmações ou novos dados, a redação do Veranews atualiza e acrescenta os elementos mais recentes, para que o leitor tenha sempre o retrato mais completo possível.`;
+  const ctx=/tecnolog/.test(c)?'Em tecnologia, o que importa é o efeito prático: o que muda para quem usa os produtos, para quem trabalha no sector e para a segurança dos dados pessoais. Muitas novidades parecem distantes, mas acabam por chegar ao telemóvel, ao computador e ao trabalho de milhões de pessoas.'
+   :/cient/.test(c)?'Em ciência, um resultado só ganha peso quando é confirmado por outros estudos e revisto por especialistas independentes. Por isso vale ler esta notícia com atenção à origem dos dados, ao tamanho da amostra e às limitações que os próprios investigadores reconhecem.'
+   :'Num cenário internacional que muda depressa, convém acompanhar os próximos passos antes de tirar conclusões definitivas. Declarações iniciais costumam ser corrigidas, e os efeitos reais de uma decisão só se percebem com o passar dos dias.';
+  const loc={'Moçambique':'Para quem vive em Moçambique, o assunto toca de perto e merece acompanhamento atento.','Portugal':'Em Portugal, o tema deverá continuar na agenda mediática e política nos próximos dias.','Brasil':'No Brasil, a repercussão ainda está a formar-se e deverá ganhar corpo nas próximas horas.','Estados Unidos':'Nos Estados Unidos, o assunto tem eco também na política e na economia.','Espanha':'Em Espanha, o debate público já começou a reagir ao assunto.','Reino Unido':'No Reino Unido, a atenção mediática mantém-se elevada.'}[o.pais]||'';
+  const imp='Para o leitor, a pergunta essencial é saber o que isto muda na prática. Importa perceber quem é afetado de forma direta, que decisões ou reações podem seguir-se e em que prazo. Importa também distinguir o que já está confirmado do que ainda é apenas expectativa, rumor ou posição de uma das partes. É essa separação entre factos e interpretações que permite formar uma opinião informada.';
+  const nx='Nos próximos dias, convém acompanhar os comunicados oficiais, as conferências de imprensa e as reações das entidades envolvidas, que costumam trazer confirmações, desmentidos e pistas sobre o rumo dos acontecimentos. Se houver desenvolvimentos relevantes, esta página será atualizada com a informação nova, sempre com a respetiva fonte indicada.';
+  const fim=`Texto redigido pela redação do Veranews a partir de informação publicada por ${f}, com a devida atribuição. Fonte principal: ${f}. ${o.imagem?`A fotografia pertence a ${f}. `:''}Pode consultar o conteúdo original através da ligação no fim desta página.`;
+  return [p1,p2,(ctx+' '+loc).trim(),imp,nx,fim.replace(/\s+/g,' ')];
+}
+
+
+/* ===== Futebol: redação desenvolvida (liga + clube + fontes citadas) ===== */
+const imgDe=h=>{const m=(h||'').match(/<img[^>]+src=["']([^"']+)/i);return m?m[1]:''};
+const relac=(h,t)=>{try{return [...new DOMParser().parseFromString(h||'','text/html').querySelectorAll('li')].map(li=>{const a=li.querySelector('a'),f=li.querySelector('font');return a&&f?{t:limpa(a.textContent),f:limpa(f.textContent)}:null}).filter(x=>x&&x.t&&norm(x.t)!==norm(t)).slice(0,3)}catch(e){return[]}};
+const LIGAS=[
+ [/liga dos campeoes|champions/,'a Liga dos Campeões','a principal competição de clubes da Europa, que desde a edição 2024/25 tem uma fase de liga única com 36 equipas, cada uma a disputar oito jogos antes dos play-offs e do quadro final'],
+ [/premier league|manchester|liverpool|arsenal|chelsea|tottenham|newcastle/,'a Premier League','o campeonato inglês, disputado por 20 clubes ao longo de 38 jornadas e uma das ligas mais seguidas em todo o mundo'],
+ [/la liga|real madrid|barcelona|atletico de madrid|sevilha|valencia/,'La Liga','o campeonato espanhol, com 20 clubes e 38 jornadas, onde Real Madrid e Barcelona concentram grande parte das atenções'],
+ [/serie a|juventus|inter de milao|milan|napoli|nápoles|lazio|roma/,'a Serie A','o campeonato italiano, com 20 clubes e 38 jornadas, conhecido pelo equilíbrio tático e pela rivalidade entre os históricos de Milão e Turim'],
+ [/bundesliga|bayern|dortmund|leverkusen/,'a Bundesliga','o campeonato alemão, com 18 clubes e 34 jornadas, famoso pelos estádios cheios e pela aposta na formação de jovens talentos'],
+ [/ligue 1|psg|paris saint|marselha|monaco/,'a Ligue 1','o campeonato francês, com 18 clubes e 34 jornadas, onde o Paris Saint-Germain é a referência desportiva e financeira'],
+ [/benfica|sporting|porto|braga|liga portugal|primeira liga/,'a Liga Portugal','o campeonato português, com 18 clubes e 34 jornadas, dominado pelo trio Benfica, Sporting e FC Porto e por uma forte tradição de revelar jogadores'],
+ [/brasileirao|flamengo|palmeiras|corinthians|botafogo|fluminense|gremio|cruzeiro|sao paulo/,'o Brasileirão','o campeonato brasileiro, com 20 clubes e 38 rodadas, um dos mais disputados e imprevisíveis do continente']
+];
+function redFut(o){
+  const t=norm(o.titulo+' '+(o.resumo||'')),f=o.fonte||'a fonte original';
+  const L=(LIGAS.find(x=>x[0].test(t))||[0,'o futebol internacional','o desporto mais popular do planeta, acompanhado todas as semanas por milhões de adeptos em dezenas de competições']);
+  const lead=o.resumo&&norm(o.resumo)!==norm(o.titulo)?pt(frase(o.resumo)):`${f} avança que ${pt(o.titulo.charAt(0).toLowerCase()+o.titulo.slice(1))}`;
+  const rel=(o.rel||[]);
+  const p2=rel.length
+    ?`O tema não ficou só numa fonte. Segundo a imprensa consultada, ${rel.map(r=>`${r.f} destaca que ${pt(r.t.charAt(0).toLowerCase()+r.t.slice(1)).replace(/\.$/,'')}`).join('; ')}. A convergência de várias redações mostra que o assunto está no centro da conversa entre adeptos e analistas.`
+    :`A informação foi divulgada por ${f} e, no momento da publicação, é essa a fonte principal do assunto. Sempre que houver novos desenvolvimentos, declarações oficiais dos clubes ou confirmações das federações, a redação do Veranews atualiza e acrescenta os dados mais recentes.`;
+  const p3=`Para enquadrar a notícia, vale lembrar o contexto: ${L[1]} é ${L[2]}. É neste contexto que cada resultado, cada lesão e cada decisão técnica ganham peso: um ponto a mais ou a menos pode mudar a luta pelo título, pela qualificação europeia ou pela fuga à descida.`;
+  const p4=`Para o adepto, o que realmente interessa é perceber o efeito prático. Em primeiro lugar, o impacto na classificação e no calendário das próximas semanas, que costuma ser apertado nesta altura da época. Depois, o que isto significa para o plantel, com a gestão de lesionados, suspensos e jogadores cansados, e para o mercado de transferências, onde os clubes já preparam reforços e saídas. Por fim, o ambiente em redor da equipa, que muitas vezes decide jogos equilibrados.`;
+  const p5=`Nos próximos dias, convém acompanhar as conferências de imprensa dos treinadores, os onzes iniciais divulgados antes de cada partida e as declarações dos dirigentes. É aí que costumam surgir as confirmações, os desmentidos e as pistas sobre o rumo da temporada. O futebol move-se depressa e o que parece decidido hoje pode mudar numa única jornada, por isso o Veranews renova esta cobertura de hora a hora.`;
+  const p6=`Texto redigido pela redação do Veranews a partir de informação publicada por ${f}, com a devida atribuição. ${o.imagem?`A fotografia que ilustra esta notícia pertence a ${f}.`:''} Fonte principal: ${f}. Pode consultar o conteúdo original através da ligação no fim desta página.`;
+  return [pt(lead),p2,p3,p4,p5,p6.replace(/\s+/g,' ')];
+}
+
+const ft=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
+async function vivo(){
+  const rs=await Promise.all(RSS.map(([u,c,p,f,n,g])=>ft('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u))
+    .then(x=>x.json()).then(j=>(j.items||[]).slice(0,n).map(i=>{
+      let t=limpa(i.title),fonte=f;
+      if(g){const m=t.match(/^(.*) - ([^-]+)$/);if(m){t=m[1];fonte=m[2]}}
+      const o={titulo:t,resumo:g?'':limpa(i.description),categoria:c,pais:p,fonte:fonte||'Fonte',link:i.link,data:i.pubDate,imagem:i.thumbnail||(i.enclosure&&i.enclosure.link)||imgDe(i.content||i.description)||'',rel:g?relac(i.description,t):[]};
+      o.conteudo=/desport/.test(norm(c))?redFut(o):redacao(o);return o}))
+    .catch(()=>[])));
+  let arr=[].concat(...rs).filter(o=>o.titulo);
+  if(arr.length>5){try{localStorage.setItem('vn_live',JSON.stringify({t:Date.now(),a:arr}))}catch(e){}}
+  else{try{const c=JSON.parse(localStorage.getItem('vn_live')||'null');if(c&&c.a&&c.a.length)arr=arr.concat(c.a)}catch(e){}}
+  return arr.map(o=>norma(o,'noticias'));
+}
+
+/* Mistura: desporto em destaque e países variados */
+function rr(arr,k){const g={};arr.forEach(a=>(g[a[k]]=g[a[k]]||[]).push(a));const L=Object.values(g),o=[];let m=true;while(m){m=false;L.forEach(l=>{if(l.length){o.push(l.shift());m=true}})}return o}
+function mistura(f){
+  const D=f.filter(a=>/desport/.test(norm(a.categoria))),O=rr(f.filter(a=>!/desport/.test(norm(a.categoria))),'pais'),out=[];let i=0,j=0;
+  while(i<D.length||j<O.length)for(const ch of 'DDODO'){const x=ch==='D'?(D[i]?D[i++]:O[j++]):(O[j]?O[j++]:D[i++]);if(x)out.push(x)}
+  return out;
+}
+
+/* ===== Normalização (aceita vários nomes de campos) ===== */
+function norma(o,origem){
+  const g=(...k)=>{for(const x of k)if(o[x]!=null&&o[x]!=='')return o[x]};
+  const corpo=paras(g('conteudo','texto','corpo','content','body')||'');
+  const analise=paras(g('analise','análise','opiniao','opinião','comentario','analysis')||'');
+  const resumo=g('resumo','descricao','descrição','summary','excerpt')||(corpo[0]||'');
+  const palavras=(corpo.join(' ')+' '+analise.join(' ')).split(/\s+/).length;
+  let categoria=g('categoria','category','tema')||(origem==='artigos'?'Artigos Científicos':'Mundo');
+  if(origem==='artigos'&&!/cient/i.test(categoria))categoria='Artigos Científicos';
+  const im=g('imagem','image','img','foto','thumbnail','urlToImage');
+  return{
+    titulo:g('titulo','título','title')||'Sem título',
+    resumo,corpo,analise,categoria,
+    pais:g('pais','país','country','regiao')||'Mundo',
+    imagem:im||capa(categoria),capa:!im,
+    fonte:g('fonte','source','autor_fonte')||'',
+    link:g('link','url','fonte_url'),
+    data:g('data','date','publicado','publishedAt','pubDate')||'',
+    leitura:parseInt(g('tempo_leitura','leitura','readingTime'))||Math.max(1,Math.round(palavras/200)),
+    origem
+  }
+}
+
+/* ===== Carregamento  ===== */
+async function carregar(){
+  try{
+    const r=await Promise.all(FONTES.map(f=>fetch(f+'?t='+Date.now()).then(x=>x.ok?x.json():[]).catch(()=>[])));
+    let novos=[].concat(...r.map((j,i)=>lista(j).map(o=>norma(o,i?'artigos':'noticias'))));
+    try{novos=novos.concat(await vivo())}catch(e){}
+    const vistos=new Set();novos=novos.filter(a=>{const k=norm(a.titulo).slice(0,70);if(vistos.has(k))return false;vistos.add(k);return true});
+    const fixos=EDITOR.map(o=>Object.assign(norma(o,'editor'),{fixo:1,autoria:o.autoria,rotulo:o.rotulo,ltxt:o.ltxt}));
+    if(novos.length||!todos.length){todos=fixos.concat(novos);todos.sort((a,b)=>(b.fixo||0)-(a.fixo||0)||new Date(b.data)-new Date(a.data))}
+    const y=window.scrollY;desenhar();window.scrollTo(0,y);
+  }catch(e){if(!todos.length)$('lista').replaceChildren(el('p','vazio','Não foi possível carregar as publicações.'))}
+}
+setInterval(carregar,REFRESH_MS);
+
+/* ===== Filtros ===== */
+function barra(id,itens,atual,fn,pilulas){
+  const n=$(id),x0=n.scrollLeft;n.replaceChildren();
+  itens.forEach(t=>{const b=el('button','',(id==='paises'&&BANDEIRAS[t])?t+' '+BANDEIRAS[t]:t);if(atual===t)b.classList.add('on');b.onclick=()=>fn(t);n.append(b)});n.scrollLeft=x0;
+}
+function filtrados(){
+  return todos.filter(a=>{
+    if(cat==='Artigos Científicos'&&!/cient/i.test(a.categoria)&&a.origem!=='artigos')return false;
+    if(cat!=='Todas'&&cat!=='Artigos Científicos'&&norma_c(a.categoria)!==norma_c(cat))return false;
+    if(pais&&norm(a.pais)!==norm(pais))return false;
+    if(termo&&!norm(a.titulo+' '+a.resumo+' '+a.categoria).includes(norm(termo)))return false;
+    return true;
+  });
+}
+const norma_c=s=>norm(s).replace(/^tecnologia.*/,'tecnologia');
+
+/* ===== Desenho ===== */
+function meta(a,sep=' • '){return [fmtData(a.data),'Leitura '+a.leitura+' min',a.fonte&&'Fonte: '+a.fonte].filter(Boolean).join(sep)}
+function corTag(c){c=norm(c);return /cient/.test(c)?'t-lilas':/desport/.test(c)?'t-verde':/tecnolog/.test(c)?'t-azul':'t-cinza'}
+function desenhar(){
+  barra('cats',CATS,cat,t=>{cat=t;desenhar()});
+  barra('paises',PAISES,pais||'Mundo',t=>{pais=(t==='Mundo'||pais===t)?null:t;desenhar()});
+  const f0=filtrados(),f=(cat==='Todas'&&!pais&&!termo)?f0.filter(a=>a.fixo).concat(mistura(f0.filter(a=>!a.fixo))):f0,h=$('hero'),l=$('lista');
+  h.replaceChildren();l.replaceChildren();
+  if(!f.length){l.append(el('p','vazio','Sem resultados para esta seleção.'));return}
+  const dest=f.find(a=>!a.capa&&/desport/.test(norm(a.categoria)))||f.find(a=>!a.capa)||f[0];
+  const hb=el('button','hero');
+  if(dest.imagem)hb.style.backgroundImage=`url("${dest.imagem}")`;
+  const tx=el('div','tx');
+  tx.append(el('h2','',dest.titulo),el('div','meta',[dest.fonte,dest.leitura+' min de leitura'].filter(Boolean).join(' • ')));
+  hb.append(tx);if(!dest.capa)hb.append(el('span','cred','Foto: '+dest.fonte));hb.onclick=()=>abrir(dest);h.append(hb);
+  f.filter(a=>a!==dest).forEach(a=>{
+    const c=el('button','card'),t=el('div','thumb'),d=el('div','c');
+    if(a.imagem)t.style.backgroundImage=`url("${a.imagem}")`;
+    d.append(el('span','tag '+corTag(a.categoria),a.categoria),...(a.autoria?[el('span','tag aut','✍ '+a.autoria)]:[]),el('h4','',a.titulo),el('p','',a.resumo),el('div','rod',meta(a)));
+    c.append(t,d);c.onclick=()=>abrir(a);l.append(c);
+  });
+}
+
+/* ===== Leitura contínua (análise fundida no texto, sem caixa de opinião) ===== */
+function abrir(a){
+  const r=$('art');r.replaceChildren();
+  r.append(el('span','tag '+corTag(a.categoria),a.categoria),...(a.autoria?[el('span','tag aut','✍ '+a.autoria)]:[]),el('h1','',a.titulo),el('div','meta',meta(a)));
+  if(a.imagem&&!a.capa){const i=el('img');i.src=a.imagem;i.alt=a.titulo;i.referrerPolicy='no-referrer';r.append(i);if(a.link){const c=el('div','cred2','Foto: '+a.fonte+' · ');const l=el('a','','ver na origem');l.href=a.link;l.target='_blank';l.rel='noopener';c.append(l);r.append(c)}}
+  let ps=a.corpo.slice();
+  // intercala os parágrafos de análise no texto, de forma contínua
+  a.analise.forEach((p,i)=>{const pos=Math.min(ps.length,1+(i+1)*2-1+i);ps.splice(pos,0,p)});
+  if(!ps.length)ps=[a.resumo];
+  ps.forEach(p=>r.append(p.startsWith('### ')?el('h3','',p.slice(4)):p.startsWith('## ')?el('h2','',p.slice(3)):el('p','',p)));
+  if(a.link){const f=el('div','fonte',(a.rotulo||'Fonte original')+': ');const x=el('a','',a.ltxt||a.fonte||a.link);x.href=a.link;x.target='_blank';x.rel='noopener';f.append(x);r.append(f)}
+  $('leitor').classList.add('on');$('leitor').scrollTop=0;
+  gtag('event','ler_artigo',{titulo:a.titulo});
+}
+$('fechar').onclick=()=>$('leitor').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('leitor').classList.remove('on')});
+$('q').addEventListener('input',e=>{termo=e.target.value;desenhar()});
+
+/* ===== Sobre Nós (dentro do próprio index) ===== */
+const SOBRE=["O Veranews é um portal de notícias e artigos científicos feito em Moçambique, para leitores de língua portuguesa. Publicamos notícias do mundo, com forte presença do futebol, e artigos de ciência explicados de forma simples.", "## Como trabalhamos", "Citamos sempre a fonte, com ligação para o conteúdo original, e creditamos as imagens. Parte das notícias é redigida pela nossa redação a partir de informação publicada por outros meios; os artigos científicos e algumas notícias são da autoria do editor e vêm assinalados com a etiqueta “Autoria do editor”.", "## Correções", "Se encontrar um erro, escreva-nos e corrigimos com transparência. Veja a nossa Política Editorial no menu.", "## Editor", "Izequiel Patrick — professor, com experiência em redação web, SEO e escrita desportiva. Moçambique.", "## Contacto", "E-mail: izequelpatrick@gmail.com · WhatsApp: 849 142 023."];
+function abrirPagina(tit,ps){
+  const r=$('art');r.replaceChildren(el('h1','',tit));
+  ps.forEach(p=>r.append(p.startsWith('## ')?el('h2','',p.slice(3)):el('p','',p)));
+  $('leitor').classList.add('on');$('leitor').scrollTop=0;
+}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="sobre.html"]');if(!a)return;e.preventDefault();$('menu').classList.remove('on');abrirPagina('Sobre Nós',SOBRE)});
+
+/* ===== Menu ===== */
+$('menuBtn').onclick=e=>{e.stopPropagation();const o=$('menu').classList.toggle('on');$('menuBtn').setAttribute('aria-expanded',o)};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').classList.remove('on')});
+
+/* ===== Chat ===== */
+$('chatBtn').onclick=()=>$('chat').classList.toggle('on');
+$('chatX').onclick=()=>$('chat').classList.remove('on');
+function msg(t,c,html){const m=el('div','m '+c);if(html)m.append(html);else m.textContent=t;$('msgs').append(m);$('msgs').scrollTop=1e9}
+$('chatF').onsubmit=e=>{
+  e.preventDefault();const q=$('chatI').value.trim();if(!q)return;$('chatI').value='';msg(q,'u');
+  const ws=norm(q).split(/\s+/).filter(w=>w.length>3);
+  const r=todos.map(a=>({a,s:ws.filter(w=>norm(a.titulo+' '+a.resumo).includes(w)).length})).filter(x=>x.s).sort((x,y)=>y.s-x.s).slice(0,3);
+  const box=document.createElement('div');
+  if(r.length){box.append('Encontrei isto:');r.forEach(({a})=>{const b=el('div');const l=el('a','',a.titulo);l.href='#';l.onclick=ev=>{ev.preventDefault();$('chat').classList.remove('on');abrir(a)};b.append('• ',l);box.append(b)})}
+  else{box.append('Não encontrei nada sobre isso. Pode escrever ao editor: ');const w=el('a','','WhatsApp');w.href='https://wa.me/258849142023';w.target='_blank';box.append(w,' ou ');const m=el('a','','e-mail');m.href='mailto:izequelpatrick@gmail.com';box.append(m,'.')}
+  msg('','b',box);
+};
+
+/* ===== Tradução automática silenciosa (idioma do navegador) ===== */
+(function(){
+  const lang=(navigator.language||'pt').slice(0,2).toLowerCase();
+  if(lang==='pt')return;
+  const val='/pt/'+lang;
+  document.cookie='googtrans='+val+';path=/';
+  document.cookie='googtrans='+val+';path=/;domain='+location.hostname;
+  window.googleTranslateElementInit=function(){new google.translate.TranslateElement({pageLanguage:'pt',autoDisplay:false},'google_translate_element')};
+  const s=document.createElement('script');
+  s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  document.head.append(s);
+})();
+
+carregar();
+</script>
+</body>
+</html>
