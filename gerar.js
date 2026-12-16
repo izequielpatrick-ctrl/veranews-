@@ -1,0 +1,225 @@
+// gerar.js — Veranews (versão 2: com memória)
+// Gera páginas .html individuais em /artigos/ + sitemaps.xml + robots.txt (só se faltar).
+// NÃO altera o index.html. As páginas antigas NUNCA são apagadas: o histórico só cresce.
+// Se apagar o index.html e subir outro com o mesmo nome, o robô reindexa tudo de novo.
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const crypto = require('crypto');
+
+const NOME = 'Veranews';
+const PASTA = 'artigos';
+const GA = 'G-7ZE1PDK3YM';
+
+/* ===== Endereço do site (usa o CNAME se existir) ===== */
+function enderecoSite() {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
+  if (fs.existsSync('CNAME')) {
+    const d = fs.readFileSync('CNAME', 'utf8').trim().split(/\s+/)[0];
+    if (d) return 'https://' + d;
+  }
+  const repo = process.env.GITHUB_REPOSITORY;
+  if (repo) {
+    const [dono, nome] = repo.split('/');
+    return nome.toLowerCase() === (dono + '.github.io').toLowerCase()
+      ? `https://${dono}.github.io` : `https://${dono}.github.io/${nome}`;
+  }
+  return 'https://izequielpatrick-ctrl.github.io/veranews-';
+}
+const SITE = enderecoSite();
+
+/* ===== Utilitários ===== */
+const esc_ = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const unesc = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const slugDe = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '') || 'artigo';
+const hash6 = s => crypto.createHash('md5').update(s).digest('hex').slice(0, 6);
+const dataISO = d => { const x = new Date(d); return isNaN(x) ? new Date().toISOString() : x.toISOString(); };
+const dataBonita = d => { const x = new Date(d); if (isNaN(x)) return ''; const M = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']; return `${x.getDate()} ${M[x.getMonth()]} ${x.getFullYear()}`; };
+const curto = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
+
+// Deteta o idioma do texto (pt, es ou en) para o Google classificar bem a página
+function idioma(a) {
+  const t = ' ' + (a.titulo + ' ' + (a.resumo || '') + ' ' + ((a.conteudo || [])[0] || '')).toLowerCase().replace(/[^a-zà-ÿñ¿¡ ]/g, ' ') + ' ';
+  const conta = L => L.reduce((n, w) => n + (t.split(' ' + w + ' ').length - 1), 0);
+  const pt = conta(['o','os','as','uma','com','não','para','dos','das','que','em','do','da']);
+  const es = conta(['el','los','las','una','con','para','del','que','en','por','más','pero']) + (/[ñ¿¡]/.test(t) ? 3 : 0);
+  const en = conta(['the','and','of','to','in','is','for','on','with','that','as','by','from']);
+  return en > pt && en > es ? 'en' : es > pt ? 'es' : 'pt';
+}
+
+function corpoHtml(ps) {
+  let out = '', lista = false;
+  const fecha = () => { if (lista) { out += '</ul>\n'; lista = false; } };
+  for (const p of ps) {
+    if (/^[•\-\*] /.test(p)) { if (!lista) { out += '<ul>\n'; lista = true; } out += `<li>${esc_(p.slice(2))}</li>\n`; continue; }
+    fecha();
+    if (p.startsWith('### ')) out += `<h3>${esc_(p.slice(4))}</h3>\n`;
+    else if (p.startsWith('## ')) out += `<h2>${esc_(p.slice(3))}</h2>\n`;
+    else out += `<p>${esc_(p)}</p>\n`;
+  }
+  fecha();
+  return out;
+}
+
+const CSS = `:root{--lilas:#6D28D9;--lilas-claro:#F3EEFD;--borda:#E5E7EB;--texto:#111827;--suave:#6B7280}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--texto);font:17px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--lilas);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}
+header{padding:18px 0 12px;border-bottom:1px solid var(--borda);margin-bottom:20px}
+.logo{display:inline-block;font-size:1.5rem;font-weight:700;letter-spacing:-.02em;color:var(--texto)}
+.logo b{background:var(--lilas);color:#fff;padding:0 7px;border-radius:6px;margin-right:4px}
+.logo:hover{text-decoration:none}
+.tag{display:inline-block;background:var(--lilas-claro);color:var(--lilas);font-size:.75rem;font-weight:600;padding:2px 10px;border-radius:999px;margin-right:6px}
+h1{font-size:1.7rem;line-height:1.25;margin:12px 0 8px;letter-spacing:-.01em}
+h2{font-size:1.3rem;margin:26px 0 8px}h3{font-size:1.1rem;margin:20px 0 6px}
+p{margin:0 0 14px}ul{margin:0 0 14px 22px}li{margin-bottom:6px}
+.meta{font-size:.85rem;color:var(--suave);margin-bottom:18px}
+.fonte{margin-top:22px;padding-top:14px;border-top:1px solid var(--borda);font-size:.9rem;color:var(--suave)}
+.mais{margin-top:30px;padding-top:16px;border-top:1px solid var(--borda)}.mais h2{font-size:1.1rem;margin-top:0}
+.voltar{display:inline-block;margin-top:24px;font-weight:600}
+footer{margin-top:30px;font-size:.8rem;color:var(--suave)}`;
+
+function cabeca({ titulo, desc, url, lang, extra = '' }) {
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc_(titulo)}</title>
+<meta name="description" content="${esc_(desc)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="${url}">
+<meta property="og:site_name" content="${NOME}">
+<meta property="og:title" content="${esc_(titulo)}">
+<meta property="og:description" content="${esc_(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">${extra}
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA}');</script>
+<style>${CSS}</style>
+</head>`;
+}
+
+/* ===== 1) Memória: ler as páginas que já existem em /artigos/ ===== */
+fs.mkdirSync(PASTA, { recursive: true });
+const mapa = new Map(); // slug -> { slug, titulo, data, categoria }
+for (const f of fs.readdirSync(PASTA)) {
+  if (!f.endsWith('.html') || f === 'index.html') continue;
+  try {
+    const h = fs.readFileSync(path.join(PASTA, f), 'utf8');
+    const ld = h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const j = ld ? JSON.parse(ld[1]) : {};
+    const h1 = h.match(/<h1>([\s\S]*?)<\/h1>/);
+    const titulo = h1 ? unesc(h1[1]) : (j.headline || f.slice(0, -5));
+    mapa.set(f.slice(0, -5), { slug: f.slice(0, -5), titulo, data: j.datePublished || new Date().toISOString(), categoria: j.articleSection || '' });
+  } catch (e) { console.log('Aviso: não consegui ler', f); }
+}
+console.log(`Memória: ${mapa.size} páginas já existentes mantidas.`);
+
+/* ===== 2) Ler as publicações atuais do index.html (se existir) ===== */
+let artigos = [];
+if (!fs.existsSync('index.html')) {
+  console.log('Aviso: index.html não existe agora (foi apagado?). Mantenho o histórico e refaço só o sitemap.');
+} else {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const ini = html.indexOf('const EDITOR=[');
+  if (ini < 0) {
+    console.log('Aviso: não encontrei "const EDITOR=[" no index.html. Mantenho o histórico e refaço só o sitemap.');
+  } else {
+    const a0 = html.indexOf('[', ini);
+    let prof = 0, str = null, esc = false, fim = -1;
+    for (let i = a0; i < html.length; i++) {
+      const c = html[i];
+      if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === str) str = null; continue; }
+      if (c === '"' || c === "'" || c === '`') { str = c; continue; }
+      if (c === '[') prof++; else if (c === ']') { prof--; if (prof === 0) { fim = i; break; } }
+    }
+    try { artigos = vm.runInNewContext(html.slice(a0, fim + 1)); }
+    catch (e) { console.log('Aviso: não consegui ler a lista EDITOR:', e.message); artigos = []; }
+  }
+}
+
+/* ===== 3) Escolher o endereço de cada publicação (estável e sem colisões) ===== */
+const atuais = [];
+const tomados = new Map(); // slug -> titulo (nesta execução)
+for (const a of artigos) {
+  if (!a || !a.titulo) continue;
+  let s = slugDe(a.titulo);
+  const dono = tomados.get(s) ?? (mapa.has(s) ? mapa.get(s).titulo : null);
+  if (dono !== null && dono !== a.titulo) s = s.slice(0, 72).replace(/-+$/, '') + '-' + hash6(a.titulo);
+  tomados.set(s, a.titulo);
+  atuais.push({ a, slug: s });
+  mapa.set(s, { slug: s, titulo: a.titulo, data: dataISO(a.data), categoria: a.categoria || '' });
+}
+
+const todos = [...mapa.values()].sort((x, y) => new Date(y.data) - new Date(x.data));
+const urlDe = s => `${SITE}/${PASTA}/${s}.html`;
+
+/* ===== 4) Escrever as páginas das publicações atuais ===== */
+for (const { a, slug } of atuais) {
+  const url = urlDe(slug), lang = idioma(a);
+  const desc = curto(a.resumo || (a.conteudo || [])[0], 158), iso = dataISO(a.data);
+  const jsonld = {
+    '@context': 'https://schema.org', '@type': 'NewsArticle', mainEntityOfPage: url,
+    headline: curto(a.titulo, 110), description: desc, datePublished: iso, dateModified: iso,
+    inLanguage: lang, articleSection: a.categoria,
+    author: { '@type': 'Person', name: (a.fonte || '').split('·')[0].trim() || NOME },
+    publisher: { '@type': 'Organization', name: NOME, url: SITE + '/' }
+  };
+  if (a.imagem && /^https?:\/\//.test(a.imagem)) jsonld.image = [a.imagem]; // imagens embutidas (data:) são ignoradas
+  const outros = todos.filter(o => o.slug !== slug).slice(0, 8).map(o => `<li><a href="${o.slug}.html">${esc_(o.titulo)}</a></li>`).join('\n');
+  fs.writeFileSync(path.join(PASTA, slug + '.html'), `${cabeca({ titulo: `${a.titulo} | ${NOME}`, desc, url, lang, extra: `\n<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` })}
+<body>
+<div class="wrap">
+<header><a class="logo" href="${SITE}/"><b>Vera</b>news</a></header>
+<article>
+<span class="tag">${esc_(a.categoria)}</span>${a.pais ? `<span class="tag">${esc_(a.pais)}</span>` : ''}
+<h1>${esc_(a.titulo)}</h1>
+<div class="meta">${dataBonita(a.data)}${a.fonte ? ' • ' + esc_(a.fonte) : ''}</div>
+${corpoHtml(a.conteudo || [])}${a.link ? `<div class="fonte">Fonte original: <a href="${esc_(a.link)}" target="_blank" rel="noopener nofollow">${esc_(a.ltxt || a.fonte || a.link)}</a></div>` : ''}
+</article>
+<div class="mais"><h2>Mais no ${NOME}</h2><ul>
+${outros}
+</ul></div>
+<a class="voltar" href="${SITE}/">← Voltar ao ${NOME}</a>
+<footer>© ${NOME} • Notícias claras e artigos científicos, com as fontes à vista.</footer>
+</div>
+</body>
+</html>
+`);
+}
+
+/* ===== 5) Página-índice com TODOS os artigos (histórico completo) ===== */
+const urlIdx = `${SITE}/${PASTA}/`;
+fs.writeFileSync(path.join(PASTA, 'index.html'), `${cabeca({ titulo: `Todos os artigos e notícias | ${NOME}`, desc: 'Lista completa de notícias e artigos científicos publicados no Veranews.', url: urlIdx, lang: 'pt' })}
+<body>
+<div class="wrap">
+<header><a class="logo" href="${SITE}/"><b>Vera</b>news</a></header>
+<h1>Todos os artigos e notícias</h1>
+<ul>
+${todos.map(o => `<li><a href="${o.slug}.html">${esc_(o.titulo)}</a> <span class="meta">— ${dataBonita(o.data)}</span></li>`).join('\n')}
+</ul>
+<a class="voltar" href="${SITE}/">← Voltar ao ${NOME}</a>
+</div>
+</body>
+</html>
+`);
+
+/* ===== 6) sitemaps.xml com TODAS as páginas (antigas + novas) ===== */
+const agora = new Date().toISOString();
+const urls = [
+  `<url><loc>${SITE}/</loc><lastmod>${agora}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
+  `<url><loc>${urlIdx}</loc><lastmod>${agora}</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>`,
+  ...todos.map(o => `<url><loc>${urlDe(o.slug)}</loc><lastmod>${dataISO(o.data)}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`)
+];
+const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+fs.writeFileSync('sitemaps.xml', xml);
+fs.writeFileSync('sitemap.xml', xml);
+
+/* ===== 7) robots.txt (só cria se ainda não existir) ===== */
+if (!fs.existsSync('robots.txt')) fs.writeFileSync('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemaps.xml\n`);
+
+console.log(`OK: ${atuais.length} publicações lidas do index.html | ${todos.length} páginas no total no sitemap | ${SITE}`);
+  
