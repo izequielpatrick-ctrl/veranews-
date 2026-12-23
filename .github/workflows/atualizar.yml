@@ -1,18 +1,19 @@
 name: Gerar Páginas e Sitemap
 
 on:
-  schedule:
-    - cron: '0 */8 * * *'
   push:
     branches:
       - main
     paths:
       - 'index.html'
       - 'gerar.js'
+  schedule:
+    - cron: '0 6,14,22 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: gerar-paginas
@@ -32,15 +33,18 @@ jobs:
         run: node gerar.js
 
       - name: Guardar alterações
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add index.html artigos sitemaps.xml sitemap.xml robots.txt
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add artigos sitemaps.xml sitemap.xml robots.txt
+          for f in noticias.json artigos.json; do [ -f "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then
             echo "Sem alterações."
           else
             git commit -m "Atualizar páginas e sitemap"
             git pull --rebase origin main
             git push
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
           fi
-          
