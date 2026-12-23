@@ -110,83 +110,86 @@ footer{border-top:1px solid var(--borda);margin-top:32px;padding:16px 0 96px}
 .copy{font-size:.7rem;color:var(--suave);margin-top:12px}
 
 /* Chat */
-#chatBtn{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:var(--lilas);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(109,40,217,.4);z-index:60}
-#chat{position:fixed;right:18px;bottom:84px;width:min(340px,calc(100vw - 36px));max-height:70vh;background:#fff;border:1px solid var(--borda);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:none;flex-direction:column;z-index:60;overflow:hidden}
-#chat.on{display:flex}
-#chat header{padding:12px 14px;border-bottom:1px solid var(--borda);font-weight:600;font-size:.9rem;display:flex;justify-content:space-between}
-#msgs{padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;font-size:.85rem}
-.m{max-width:88%;padding:8px 11px;border-radius:12px;line-height:1.4}
-.m.u{align-self:flex-end;background:var(--lilas);color:#fff}
-.m.b{align-self:flex-start;background:#F3F4F6}
-.m a{color:var(--lilas);text-decoration:underline}
-#chat form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--borda)}
-#chat input{flex:1;border:1px solid var(--borda);border-radius:999px;padding:8px 12px;font:inherit;font-size:.85rem;min-width:0}
-#chat form button{background:var(--lilas);color:#fff;border-radius:999px;padding:0 14px;font-size:.85rem}
+/* ===== Notícias ao vivo: 2 artigos + 4 notícias virais globais (ciclo 8h) ===== */
+const BASE_GN='https://google.com?';
+const GN=q=>BASE_GN+'hl=pt-PT&gl=PT&ceid=PT:pt-150&q='+encodeURIComponent(q);
+const GN_EN=q=>BASE_GN+'hl=en-US&gl=US&ceid=US:en&q='+encodeURIComponent(q);
 
-/* Esconde interface do Google Tradutor (tradução silenciosa) */
-.goog-te-banner-frame,.skiptranslate iframe,#google_translate_element,.goog-logo-link,.goog-te-gadget{display:none!important}
-.goog-text-highlight{background:none!important;box-shadow:none!important}
-/* Tipografia como no modelo */
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-.logo{font-size:1.3rem}
-.sub{font-size:.7rem}
-.busca{padding:8px 14px;background:#F3F4F6;border-color:#E5E7EB}
-.busca input{font-size:.78rem}
-.busca svg{width:14px;height:14px}
-.cats{gap:16px}
-.cats button{font-size:.78rem;padding:9px 0}
-.paises button{font-size:.72rem;padding:5px 12px}
-.hero{height:190px}
-.hero h2{font-size:.95rem;line-height:1.3}
-.hero .meta{font-size:.65rem}
-h3.tit{font-size:.88rem;font-weight:600;margin:18px 0 10px}
-.card{gap:10px;padding:9px}
-.thumb{width:68px;height:68px}
-.tag{font-size:.6rem;padding:1px 7px}
-.card h4{font-size:.8rem;margin:3px 0 1px}
-.card p{font-size:.68rem}
-.card .rod{font-size:.6rem}
-.autor .n{font-size:.72rem}
-.autor p{font-size:.64rem}
-.links{font-size:.64rem}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
-</head>
-<body>
+const RSS_NOTICIAS=[
+  [GN('viral redes sociais mundo hoje'),'Mundo','Mundo','',6],
+  [GN('trending mundial noticias destaque agora'),'Mundo','Mundo','',6],
+  [GN_EN('trending viral world news today social media'),'Mundo','Mundo','',6],
+  ['https://bbci.co.uk News Brasil',5],
+  ['https://euronews.com]
+];
 
-<div class="wrap">
-  <header>
-    <div class="topo">
-      <a class="logo" href="/"><b>Vera</b>news</a>
-      <button id="menuBtn" class="menuBtn" aria-label="Menu" aria-expanded="false">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-      <nav id="menu" class="menu" aria-label="Menu principal">
-        <a href="sobre.html">Sobre Nós</a>
-        <a href="politica-editorial.html">Política Editorial</a>
-        <a href="privacidade.html">Privacidade</a>
-        <a href="direitos-de-autor.html">Direitos de Autor</a>
-        <a href="termos.html">Termos de Uso</a>
-        <a href="contacto.html">Contacto</a>
-        <a href="https://wa.me/258849142023" target="_blank" rel="noopener">WhatsApp 849 142 023</a>
-        <div class="lang notranslate" translate="no"><span>🌐</span>
-          <select id="idioma" aria-label="Idioma / Language">
-            <option value="pt">Português</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="en">English</option><option value="zh-CN">中文</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="sw">Kiswahili</option>
-          </select>
-        </div>
-      </nav>
-    </div>
-    <p class="sub">Notícias claras e artigos científicos • Com as fontes à vista</p>
-    <label class="busca">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Pesquisar artigos ou notícias..." aria-label="Pesquisar">
-    </label>
-  </header>
+const RSS_ARTIGOS=[
+  [GN('descoberta cientifica estudo internacional'),'Artigos Científicos','Mundo','',5],
+  [GN('inteligencia artificial tecnologia inovacao estudo'),'Artigos Científicos','Mundo','',5],
+  ['https://globo.com Científicos','Mundo','G1 Ciência',5]
+];
 
-  <nav class="cats" id="cats" aria-label="Categorias"></nav>
-  <nav class="paises" id="paises" aria-label="Países"></nav>
+const limpa=h=>(new DOMParser()).parseFromString(h||'','text/html').body.textContent.replace(/\s+/g,' ').trim();
+const frase=t=>{t=limpa(t);const m=t.match(/^(.{40,220}?[.!?])(?:\s|$)/);return m?m[1]:t.slice(0,200)};
+const pt=t=>/[.?]$/.test(t)?t:t+'.';
 
-  <main>
+function redacao(o, isArtigo){
+  const f=o.fonte||'a fonte original',rel=o.rel||[];
+  const lead=o.resumo&&norm(o.resumo)!=norm(o.titulo)?frase(o.resumo):'';
+  const p1=lead?pt(lead):`${f} dá conta de que ${pt(o.titulo.charAt(0).toLowerCase()+o.titulo.slice(1))}`;
+  const p2=rel.length
+    ?`O assunto ganhou forte repercussão nas redes sociais e nos principais portais internacionais. Segundo ${rel.map(r=>`${r.f} destaca que ${pt(r.t.charAt(0).toLowerCase()+r.t.slice(1))}`).join(' ')}.`
+    :`A informação foi divulgada por ${f} e rapidamente entrou nos assuntos mais comentados em tempo real no cenário global.`;
+  const ctx=isArtigo
+    ?'No campo científico e tecnológico, o impacto deste avanço é analisado por especialistas como um marco relevante, exigindo acompanhamento de novos dados e revisões por pares.'
+    :'Para os leitores em todo o mundo, o desdobramento deste tema reflete diretamente na agenda internacional e nas discussões digitais das próximas horas.';
+  const p3=`Texto redigido pela redação do Veranews a partir de informação publicada por ${f}, com a devida atribuição à fonte original.`;
+  return [p1,p2,ctx,p3].map(x=>x.replace(/\s+/g,' '));
+}
+
+const ft=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
+const API_RSS='https://rss2json.com';
+
+async function buscarLista(feeds){
+  const rs=await Promise.all(feeds.map(([u,c,p,f,n])=>ft(API_RSS+encodeURIComponent(u))
+    .then(x=>x.json()).then(j=>(j.items||[]).slice(0,n).map(i=>{
+      let t=limpa(i.title),fonte=f;
+      if(!fonte&&t.match(/\s-\s([^-]{2,45})$/)){fonte=RegExp.$1;t=t.replace(/\s-\s[^-]{2,45}$/,'').trim()}
+      const pub=i.pubDate?new Date(i.pubDate.replace(' ','T')+'Z'):new Date();
+      return {titulo:t,resumo:limpa(i.description),categoria:c,pais:p,fonte:fonte||'Redação Internacional',link:i.link,data:isNaN(pub)?new Date().toISOString():pub.toISOString()};
+    })).catch(()=>[])));
+  return rs.flat().filter(o=>o.titulo&&o.titulo.length>15);
+}
+
+async function vivo(){
+  const CACHE_KEY='vn_live_8h';
+  const CICLO_MS=8*60*60*1000;
+  try{
+    const salvo=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+    if(salvo&&(Date.now()-salvo.t)<CICLO_MS&&Array.isArray(salvo.a)&&salvo.a.length===6){
+      return salvo.a.map(o=>norma(o,'noticias'));
+    }
+  }catch(e){}
+
+  const [brutoNot,brutoArt]=await Promise.all([buscarLista(RSS_NOTICIAS),buscarLista(RSS_ARTIGOS)]);
+  const vistos=new Set();
+  const unicos=arr=>arr.filter(o=>{const k=norm(o.titulo).slice(0,45);if(vistos.has(k))return false;vistos.add(k);return true;});
+
+  const quatroNoticias=unicos(brutoNot).slice(0,4).map(o=>({...o,conteudo:redacao(o,false)}));
+  const doisArtigos=unicos(brutoArt).slice(0,2).map(o=>({...o,categoria:'Artigos Científicos',conteudo:redacao(o,true)}));
+
+  const pacote=[...doisArtigos,...quatroNoticias];
+  if(pacote.length>0){
+    try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),a:pacote}))}catch(e){}
+    return pacote.map(o=>norma(o,'noticias'));
+  }
+  try{
+    const fallback=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+    if(fallback&&fallback.a)return fallback.a.map(o=>norma(o,'noticias'));
+  }catch(e){}
+  return [];
+}
+
     <div id="hero"></div>
     <h3 class="tit">Últimas Publicações</h3>
     <div class="lista" id="lista"><p class="vazio">A carregar…</p></div>
