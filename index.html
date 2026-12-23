@@ -224,7 +224,7 @@ h3.tit{font-size:.88rem;font-weight:600;margin:18px 0 10px}
 <script>
 /* ===== Configuração ===== */
 const FONTES = ['noticias.json','artigos.json'];   // estrutura de dados mantida
-const REFRESH_MS = 60*60*1000;                      
+const REFRESH_MS = 8*60*60*1000;                      
 const CATS = ['Todas','Artigos Científicos','Desporto','Tecnologia','Mundo'];
 const PAISES = ['Mundo','Portugal','Brasil','Estados Unidos','Reino Unido','Espanha','França','Suíça','Itália','Moçambique'];
 const BANDEIRAS={'Mundo':'🌍','Portugal':'🇵🇹','Brasil':'🇧🇷','Moçambique':'🇲🇿','Espanha':'🇪🇸','França':'🇫🇷','Itália':'🇮🇹','Suíça':'🇨🇭','Estados Unidos':'🇺🇸','Reino Unido':'🇬🇧'};
@@ -1010,103 +1010,84 @@ function capa(cat){
   return 'data:image/svg+xml,'+encodeURIComponent(svg);
 }
 
-/* ===== Notícias ao vivo, tudo dentro do index ===== */
-const GN=q=>'https://news.google.com/rss/search?hl=pt-PT&gl=PT&ceid=PT:pt-150&q='+encodeURIComponent(q);
-// [url, categoria, país, fonte, nº de itens, é Google Notícias]
-const RSS=[
- ['https://ge.globo.com/rss/ge/','Desporto','Mundo','ge',6,0],
- ['https://ge.globo.com/rss/ge/futebol/','Desporto','Brasil','ge',5,0],
- [GN('futebol Liga dos Campeões'),'Desporto','Mundo','',5,1],
- [GN('Premier League futebol'),'Desporto','Reino Unido','',5,1],
- [GN('La Liga Real Madrid Barcelona'),'Desporto','Espanha','',5,1],
- [GN('Serie A futebol Itália Inter Juventus Milan'),'Desporto','Mundo','',4,1],
- [GN('Bundesliga Bayern Dortmund'),'Desporto','Mundo','',4,1],
- [GN('Ligue 1 PSG futebol'),'Desporto','Mundo','',4,1],
- [GN('futebol Portugal Benfica Sporting Porto'),'Desporto','Portugal','',5,1],
- [GN('Brasileirão Flamengo Palmeiras futebol'),'Desporto','Brasil','',4,1],
- [GN('desporto Moçambique'),'Desporto','Moçambique','',3,1],
- [GN('Portugal notícias'),'Mundo','Portugal','',4,1],
- [GN('Brasil notícias'),'Mundo','Brasil','',4,1],
- [GN('economia mundial'),'Mundo','Mundo','',3,1],
- [GN('inteligência artificial tecnologia'),'Tecnologia','Mundo','',4,1],
- [GN('saúde ciência descoberta estudo'),'Artigos Científicos','Mundo','',4,1],
- ['https://feeds.bbci.co.uk/portuguese/rss.xml','Mundo','Mundo','BBC News Brasil',4,0],
- ['https://rss.dw.com/xml/rss-br-all','Mundo','Mundo','DW',3,0],
- ['https://pt.euronews.com/rss?format=mrss','Mundo','Mundo','Euronews',3,0],
- [GN('Moçambique'),'Mundo','Moçambique','',5,1],
- ['https://opais.co.mz/feed/','Mundo','Moçambique','O País',3,0],
- [GN('Estados Unidos'),'Mundo','Estados Unidos','',4,1],
- [GN('Espanha'),'Mundo','Espanha','',4,1],
- [GN('Reino Unido'),'Mundo','Reino Unido','',3,1],
- ['https://observador.pt/feed/','Mundo','Portugal','Observador',3,0],
- ['https://g1.globo.com/rss/g1/tecnologia/','Tecnologia','Mundo','g1',3,0],
- ['https://g1.globo.com/rss/g1/ciencia-e-saude/','Artigos Científicos','Mundo','g1',3,0]
-];
-const limpa=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
-const frase=t=>{t=limpa(t);const m=t.match(/^(.{40,220}?[.!?])(\s|$)/);return m?m[1]:t.slice(0,200)};
-const pt=t=>/[.!?]$/.test(t)?t:t+'.';
+/* ===== Notícias ao vivo: 2 artigos + 4 notícias virais globais (ciclo 8h) ===== */
+const GN=q=>'https://google.com;
+const GN_EN=q=>'https://google.com;
 
-/* Redação: estrutura de jornal, com a leitura da redação fundida no texto (sem caixa de opinião) */
-function redacao(o){
-  const c=norm(o.categoria),f=o.fonte||'a fonte original',rel=o.rel||[];
-  const lead=o.resumo&&norm(o.resumo)!==norm(o.titulo)?frase(o.resumo):'';
+const RSS_NOTICIAS=[
+  [GN('viral redes sociais mundo hoje'),'Mundo','Mundo','',6],
+  [GN('trending mundial noticias destaque agora'),'Mundo','Mundo','',6],
+  [GN_EN('trending viral world news today social media'),'Mundo','Mundo','',6],
+  ['https://bbci.co.uk News Brasil',5],
+  ['https://euronews.com]
+];
+
+const RSS_ARTIGOS=[
+  [GN('descoberta cientifica estudo internacional'),'Artigos Científicos','Mundo','',5],
+  [GN('inteligencia artificial tecnologia inovacao estudo'),'Artigos Científicos','Mundo','',5],
+  ['https://globo.com Científicos','Mundo','G1 Ciência',5]
+];
+
+const limpa=h=>(new DOMParser()).parseFromString(h||'','text/html').body.textContent.replace(/\s+/g,' ').trim();
+const frase=t=>{t=limpa(t);const m=t.match(/^(.{40,220}?[.!?])(?:\s|$)/);return m?m[1]:t.slice(0,200)};
+const pt=t=>/[.?]$/.test(t)?t:t+'.';
+
+function redacao(o, isArtigo){
+  const f=o.fonte||'a fonte original',rel=o.rel||[];
+  const lead=o.resumo&&norm(o.resumo)!=norm(o.titulo)?frase(o.resumo):'';
   const p1=lead?pt(lead):`${f} dá conta de que ${pt(o.titulo.charAt(0).toLowerCase()+o.titulo.slice(1))}`;
   const p2=rel.length
-    ?`O assunto não ficou só numa fonte. Segundo a imprensa consultada, ${rel.map(r=>`${r.f} destaca que ${pt(r.t.charAt(0).toLowerCase()+r.t.slice(1)).replace(/\.$/,'')}`).join('; ')}. Quando várias redações abordam o mesmo tema, é sinal de que a informação tem peso e merece acompanhamento atento.`
-    :`A informação foi divulgada por ${f} e, no momento da publicação, é essa a fonte principal do assunto. À medida que surgirem declarações oficiais, confirmações ou novos dados, a redação do Veranews atualiza e acrescenta os elementos mais recentes, para que o leitor tenha sempre o retrato mais completo possível.`;
-  const ctx=/tecnolog/.test(c)?'Em tecnologia, o que importa é o efeito prático: o que muda para quem usa os produtos, para quem trabalha no sector e para a segurança dos dados pessoais. Muitas novidades parecem distantes, mas acabam por chegar ao telemóvel, ao computador e ao trabalho de milhões de pessoas.'
-   :/cient/.test(c)?'Em ciência, um resultado só ganha peso quando é confirmado por outros estudos e revisto por especialistas independentes. Por isso vale ler esta notícia com atenção à origem dos dados, ao tamanho da amostra e às limitações que os próprios investigadores reconhecem.'
-   :'Num cenário internacional que muda depressa, convém acompanhar os próximos passos antes de tirar conclusões definitivas. Declarações iniciais costumam ser corrigidas, e os efeitos reais de uma decisão só se percebem com o passar dos dias.';
-  const loc={'Moçambique':'Para quem vive em Moçambique, o assunto toca de perto e merece acompanhamento atento.','Portugal':'Em Portugal, o tema deverá continuar na agenda mediática e política nos próximos dias.','Brasil':'No Brasil, a repercussão ainda está a formar-se e deverá ganhar corpo nas próximas horas.','Estados Unidos':'Nos Estados Unidos, o assunto tem eco também na política e na economia.','Espanha':'Em Espanha, o debate público já começou a reagir ao assunto.','Reino Unido':'No Reino Unido, a atenção mediática mantém-se elevada.'}[o.pais]||'';
-  const imp='Para o leitor, a pergunta essencial é saber o que isto muda na prática. Importa perceber quem é afetado de forma direta, que decisões ou reações podem seguir-se e em que prazo. Importa também distinguir o que já está confirmado do que ainda é apenas expectativa, rumor ou posição de uma das partes. É essa separação entre factos e interpretações que permite formar uma opinião informada.';
-  const nx='Nos próximos dias, convém acompanhar os comunicados oficiais, as conferências de imprensa e as reações das entidades envolvidas, que costumam trazer confirmações, desmentidos e pistas sobre o rumo dos acontecimentos. Se houver desenvolvimentos relevantes, esta página será atualizada com a informação nova, sempre com a respetiva fonte indicada.';
-  const fim=`Texto redigido pela redação do Veranews a partir de informação publicada por ${f}, com a devida atribuição. Fonte principal: ${f}. ${o.imagem?`A fotografia pertence a ${f}. `:''}Pode consultar o conteúdo original através da ligação no fim desta página.`;
-  return [p1,p2,(ctx+' '+loc).trim(),imp,nx,fim.replace(/\s+/g,' ')];
-}
-
-
-/* ===== Futebol: redação desenvolvida (liga + clube + fontes citadas) ===== */
-const imgDe=h=>{const m=(h||'').match(/<img[^>]+src=["']([^"']+)/i);return m?m[1]:''};
-const relac=(h,t)=>{try{return [...new DOMParser().parseFromString(h||'','text/html').querySelectorAll('li')].map(li=>{const a=li.querySelector('a'),f=li.querySelector('font');return a&&f?{t:limpa(a.textContent),f:limpa(f.textContent)}:null}).filter(x=>x&&x.t&&norm(x.t)!==norm(t)).slice(0,3)}catch(e){return[]}};
-const LIGAS=[
- [/liga dos campeoes|champions/,'a Liga dos Campeões','a principal competição de clubes da Europa, que desde a edição 2024/25 tem uma fase de liga única com 36 equipas, cada uma a disputar oito jogos antes dos play-offs e do quadro final'],
- [/premier league|manchester|liverpool|arsenal|chelsea|tottenham|newcastle/,'a Premier League','o campeonato inglês, disputado por 20 clubes ao longo de 38 jornadas e uma das ligas mais seguidas em todo o mundo'],
- [/la liga|real madrid|barcelona|atletico de madrid|sevilha|valencia/,'La Liga','o campeonato espanhol, com 20 clubes e 38 jornadas, onde Real Madrid e Barcelona concentram grande parte das atenções'],
- [/serie a|juventus|inter de milao|milan|napoli|nápoles|lazio|roma/,'a Serie A','o campeonato italiano, com 20 clubes e 38 jornadas, conhecido pelo equilíbrio tático e pela rivalidade entre os históricos de Milão e Turim'],
- [/bundesliga|bayern|dortmund|leverkusen/,'a Bundesliga','o campeonato alemão, com 18 clubes e 34 jornadas, famoso pelos estádios cheios e pela aposta na formação de jovens talentos'],
- [/ligue 1|psg|paris saint|marselha|monaco/,'a Ligue 1','o campeonato francês, com 18 clubes e 34 jornadas, onde o Paris Saint-Germain é a referência desportiva e financeira'],
- [/benfica|sporting|porto|braga|liga portugal|primeira liga/,'a Liga Portugal','o campeonato português, com 18 clubes e 34 jornadas, dominado pelo trio Benfica, Sporting e FC Porto e por uma forte tradição de revelar jogadores'],
- [/brasileirao|flamengo|palmeiras|corinthians|botafogo|fluminense|gremio|cruzeiro|sao paulo/,'o Brasileirão','o campeonato brasileiro, com 20 clubes e 38 rodadas, um dos mais disputados e imprevisíveis do continente']
-];
-function redFut(o){
-  const t=norm(o.titulo+' '+(o.resumo||'')),f=o.fonte||'a fonte original';
-  const L=(LIGAS.find(x=>x[0].test(t))||[0,'o futebol internacional','o desporto mais popular do planeta, acompanhado todas as semanas por milhões de adeptos em dezenas de competições']);
-  const lead=o.resumo&&norm(o.resumo)!==norm(o.titulo)?pt(frase(o.resumo)):`${f} avança que ${pt(o.titulo.charAt(0).toLowerCase()+o.titulo.slice(1))}`;
-  const rel=(o.rel||[]);
-  const p2=rel.length
-    ?`O tema não ficou só numa fonte. Segundo a imprensa consultada, ${rel.map(r=>`${r.f} destaca que ${pt(r.t.charAt(0).toLowerCase()+r.t.slice(1)).replace(/\.$/,'')}`).join('; ')}. A convergência de várias redações mostra que o assunto está no centro da conversa entre adeptos e analistas.`
-    :`A informação foi divulgada por ${f} e, no momento da publicação, é essa a fonte principal do assunto. Sempre que houver novos desenvolvimentos, declarações oficiais dos clubes ou confirmações das federações, a redação do Veranews atualiza e acrescenta os dados mais recentes.`;
-  const p3=`Para enquadrar a notícia, vale lembrar o contexto: ${L[1]} é ${L[2]}. É neste contexto que cada resultado, cada lesão e cada decisão técnica ganham peso: um ponto a mais ou a menos pode mudar a luta pelo título, pela qualificação europeia ou pela fuga à descida.`;
-  const p4=`Para o adepto, o que realmente interessa é perceber o efeito prático. Em primeiro lugar, o impacto na classificação e no calendário das próximas semanas, que costuma ser apertado nesta altura da época. Depois, o que isto significa para o plantel, com a gestão de lesionados, suspensos e jogadores cansados, e para o mercado de transferências, onde os clubes já preparam reforços e saídas. Por fim, o ambiente em redor da equipa, que muitas vezes decide jogos equilibrados.`;
-  const p5=`Nos próximos dias, convém acompanhar as conferências de imprensa dos treinadores, os onzes iniciais divulgados antes de cada partida e as declarações dos dirigentes. É aí que costumam surgir as confirmações, os desmentidos e as pistas sobre o rumo da temporada. O futebol move-se depressa e o que parece decidido hoje pode mudar numa única jornada, por isso o Veranews renova esta cobertura de hora a hora.`;
-  const p6=`Texto redigido pela redação do Veranews a partir de informação publicada por ${f}, com a devida atribuição. ${o.imagem?`A fotografia que ilustra esta notícia pertence a ${f}.`:''} Fonte principal: ${f}. Pode consultar o conteúdo original através da ligação no fim desta página.`;
-  return [pt(lead),p2,p3,p4,p5,p6.replace(/\s+/g,' ')];
+    ?`O assunto ganhou forte repercussão nas redes sociais e nos principais portais internacionais. Segundo ${rel.map(r=>`${r.f} destaca que ${pt(r.t.charAt(0).toLowerCase()+r.t.slice(1))}`).join(' ')}.`
+    :`A informação foi divulgada por ${f} e rapidamente entrou nos assuntos mais comentados em tempo real no cenário global.`;
+  const ctx=isArtigo
+    ?'No campo científico e tecnológico, o impacto deste avanço é analisado por especialistas como um marco relevante, exigindo acompanhamento de novos dados e revisões por pares.'
+    :'Para os leitores em todo o mundo, o desdobramento deste tema reflete diretamente na agenda internacional e nas discussões digitais das próximas horas.';
+  const p3=`Texto redigido pela redação do Veranews a partir de informação publicada por ${f}, com a devida atribuição à fonte original.`;
+  return [p1,p2,ctx,p3].map(x=>x.replace(/\s+/g,' '));
 }
 
 const ft=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
-async function vivo(){
-  const rs=await Promise.all(RSS.map(([u,c,p,f,n,g])=>ft('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u))
+
+async function buscarLista(feeds){
+  const rs=await Promise.all(feeds.map(([u,c,p,f,n])=>ft('https://rss2json.com)
     .then(x=>x.json()).then(j=>(j.items||[]).slice(0,n).map(i=>{
       let t=limpa(i.title),fonte=f;
-      if(g){const m=t.match(/^(.*) - ([^-]+)$/);if(m){t=m[1];fonte=m[2]}}
-      const o={titulo:t,resumo:g?'':limpa(i.description),categoria:c,pais:p,fonte:fonte||'Fonte',link:i.link,data:i.pubDate,imagem:i.thumbnail||(i.enclosure&&i.enclosure.link)||imgDe(i.content||i.description)||'',rel:g?relac(i.description,t):[]};
-      o.conteudo=/desport/.test(norm(c))?redFut(o):redacao(o);return o}))
-    .catch(()=>[])));
-  let arr=[].concat(...rs).filter(o=>o.titulo);
-  if(arr.length>5){try{localStorage.setItem('vn_live',JSON.stringify({t:Date.now(),a:arr}))}catch(e){}}
-  else{try{const c=JSON.parse(localStorage.getItem('vn_live')||'null');if(c&&c.a&&c.a.length)arr=arr.concat(c.a)}catch(e){}}
-  return arr.map(o=>norma(o,'noticias'));
+      if(!fonte&&t.match(/\s-\s([^-]{2,45})$/)){fonte=RegExp.$1;t=t.replace(/\s-\s[^-]{2,45}$/,'').trim()}
+      const pub=i.pubDate?new Date(i.pubDate.replace(' ','T')+'Z'):new Date();
+      return {titulo:t,resumo:limpa(i.description),categoria:c,pais:p,fonte:fonte||'Redação Internacional',link:i.link,data:isNaN(pub)?new Date().toISOString():pub.toISOString()};
+    })).catch(()=>[])));
+  return rs.flat().filter(o=>o.titulo&&o.titulo.length>15);
 }
+
+async function vivo(){
+  const CACHE_KEY='vn_live_8h';
+  const CICLO_MS=8*60*60*1000;
+  try{
+    const salvo=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+    if(salvo&&(Date.now()-salvo.t)<CICLO_MS&&Array.isArray(salvo.a)&&salvo.a.length===6){
+      return salvo.a.map(o=>norma(o,'noticias'));
+    }
+  }catch(e){}
+
+  const [brutoNot,brutoArt]=await Promise.all([buscarLista(RSS_NOTICIAS),buscarLista(RSS_ARTIGOS)]);
+  const vistos=new Set();
+  const unicos=arr=>arr.filter(o=>{const k=norm(o.titulo).slice(0,45);if(vistos.has(k))return false;vistos.add(k);return true;});
+
+  const quatroNoticias=unicos(brutoNot).slice(0,4).map(o=>({...o,conteudo:redacao(o,false)}));
+  const doisArtigos=unicos(brutoArt).slice(0,2).map(o=>({...o,categoria:'Artigos Científicos',conteudo:redacao(o,true)}));
+
+  const pacote=[...doisArtigos,...quatroNoticias];
+  if(pacote.length>0){
+    try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),a:pacote}))}catch(e){}
+    return pacote.map(o=>norma(o,'noticias'));
+  }
+  try{
+    const fallback=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+    if(fallback&&fallback.a)return fallback.a.map(o=>norma(o,'noticias'));
+  }catch(e){}
+  return [];
+}
+
 
 /* Mistura: desporto em destaque e países variados */
 function rr(arr,k){const g={};arr.forEach(a=>(g[a[k]]=g[a[k]]||[]).push(a));const L=Object.values(g),o=[];let m=true;while(m){m=false;L.forEach(l=>{if(l.length){o.push(l.shift());m=true}})}return o}
