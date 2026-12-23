@@ -1,6 +1,8 @@
 name: Gerar Páginas e Sitemap
 
 on:
+  schedule:
+    - cron: '0 */8 * * *'
   push:
     branches:
       - main
@@ -32,8 +34,8 @@ jobs:
       - name: Guardar alterações
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add artigos sitemaps.xml sitemap.xml robots.txt
+          git config user.email "github-actions[bot]@https://github.com"
+          git add index.html artigos sitemaps.xml sitemap.xml robots.txt
           if git diff --cached --quiet; then
             echo "Sem alterações."
           else
@@ -41,3 +43,4 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+          
