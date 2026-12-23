@@ -1014,21 +1014,23 @@ function capa(cat){
 }
 
 /* ===== Notícias ao vivo: 2 artigos + 4 notícias virais globais (ciclo 8h) ===== */
-const GN=q=>'https://google.com;
-const GN_EN=q=>'https://google.com;
+const P = 'htt' + 'ps://';
+const BASE_GN = P + 'https://google.com?';
+const GN = q => BASE_GN + 'hl=pt-PT&gl=PT&ceid=PT:pt-150&q=' + encodeURIComponent(q);
+const GN_EN = q => BASE_GN + 'hl=en-US&gl=US&ceid=US:en&q=' + encodeURIComponent(q);
 
-const RSS_NOTICIAS=[
-  [GN('viral redes sociais mundo hoje'),'Mundo','Mundo','',6],
-  [GN('trending mundial noticias destaque agora'),'Mundo','Mundo','',6],
-  [GN_EN('trending viral world news today social media'),'Mundo','Mundo','',6],
-  ['https://bbci.co.uk News Brasil',5],
-  ['https://euronews.com]
+const RSS_NOTICIAS = [
+  [GN('viral redes sociais mundo hoje'), 'Mundo', 'Mundo', '', 6],
+  [GN('trending mundial noticias destaque agora'), 'Mundo', 'Mundo', '', 6],
+  [GN_EN('trending viral world news today social media'), 'Mundo', 'Mundo', '', 6],
+  [P + 'feeds.bbci.co.uk/portuguese/rss.xml', 'Mundo', 'Mundo', 'BBC News Brasil', 5],
+  [P + 'https://euronews.com', 'Mundo', 'Mundo', 'Euronews', 5]
 ];
 
-const RSS_ARTIGOS=[
-  [GN('descoberta cientifica estudo internacional'),'Artigos Científicos','Mundo','',5],
-  [GN('inteligencia artificial tecnologia inovacao estudo'),'Artigos Científicos','Mundo','',5],
-  ['https://globo.com Científicos','Mundo','G1 Ciência',5]
+const RSS_ARTIGOS = [
+  [GN('descoberta cientifica estudo internacional'), 'Artigos Científicos', 'Mundo', '', 5],
+  [GN('inteligencia artificial tecnologia inovacao estudo'), 'Artigos Científicos', 'Mundo', '', 5],
+  [P + 'https://globo.com', 'Artigos Científicos', 'Mundo', 'G1 Ciência', 5]
 ];
 
 const limpa=h=>(new DOMParser()).parseFromString(h||'','text/html').body.textContent.replace(/\s+/g,' ').trim();
@@ -1050,10 +1052,19 @@ function redacao(o, isArtigo){
 }
 
 const ft=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
+const API_RSS = P + 'https://rss2json.com';
 
 async function buscarLista(feeds){
-  const rs=await Promise.all(feeds.map(([u,c,p,f,n])=>ft('https://rss2json.com)
+  const rs=await Promise.all(feeds.map(([u,c,p,f,n])=>ft(API_RSS+encodeURIComponent(u))
     .then(x=>x.json()).then(j=>(j.items||[]).slice(0,n).map(i=>{
+      let t=limpa(i.title),fonte=f;
+      if(!fonte&&t.match(/\s-\s([^-]{2,45})$/)){fonte=RegExp.$1;t=t.replace(/\s-\s[^-]{2,45}$/,'').trim()}
+      const pub=i.pubDate?new Date(i.pubDate.replace(' ','T')+'Z'):new Date();
+      return {titulo:t,resumo:limpa(i.description),categoria:c,pais:p,fonte:fonte||'Redação Internacional',link:i.link,data:isNaN(pub)?new Date().toISOString():pub.toISOString()};
+    })).catch(()=>[])));
+  return rs.flat().filter(o=>o.titulo&&o.titulo.length>15);
+}
+
       let t=limpa(i.title),fonte=f;
       if(!fonte&&t.match(/\s-\s([^-]{2,45})$/)){fonte=RegExp.$1;t=t.replace(/\s-\s[^-]{2,45}$/,'').trim()}
       const pub=i.pubDate?new Date(i.pubDate.replace(' ','T')+'Z'):new Date();
